@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Acheteurs · Planetech Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
+  <link href="{{ asset('assets/css/admin.css') }}" rel="stylesheet">
+</head>
+<body>
+<div class="shell">
+  @include('aside')
+  <div class="main">
+    <div class="top">
+      <form action="{{ route('admin.vendeurs') }}">
+        <input class="form-control" placeholder="Rechercher vendeur, commande, litige…">
+      </form>
+      <span class="ms-auto d-flex align-items-center gap-3">
+        <a href="{{ route('admin.litiges') }}" class="position-relative text-dark fs-5">
+          <i class="bi bi-bell"></i>
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">3</span>
+        </a>
+        <span class="d-flex align-items-center gap-2">
+          <span class="av">🛡️</span>
+          <span class="lh-1"><b>Super Admin</b><br><small class="text-muted">Planetech</small></span>
+        </span>
+      </span>
+    </div>
+    <div class="content">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+          <h3 class="fw-bold mb-0">Acheteurs</h3>
+          <small class="text-muted">Comptes clients et entreprises</small>
+        </div>
+        <div class="d-flex gap-2"></div>
+      </div>
+      <div class="ca">
+        <div class="table-responsive">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Acheteur</th>
+                <th>Ville</th>
+                <th>Commandes</th>
+                <th>Total dépensé</th>
+                <th>Litiges</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="d-flex align-items-center gap-2"><span class="av">👤</span><span class="lh-sm"><b>A. Houngbo</b><br><small class="text-muted">+229 01 91 00 00 01</small></span></div></td>
+                <td>Abomey-Calavi</td>
+                <td>14</td>
+                <td>2 450 000 F</td>
+                <td>1</td>
+                <td><span class="pill p-ok">Actif</span></td>
+              </tr>
+              <tr>
+                <td><div class="d-flex align-items-center gap-2"><span class="av">👤</span><span class="lh-sm"><b>M. Dossou</b><br><small class="text-muted">+229 01 92 00 00 02</small></span></div></td>
+                <td>Cotonou</td>
+                <td>9</td>
+                <td>1 380 000 F</td>
+                <td>1</td>
+                <td><span class="pill p-ok">Actif</span></td>
+              </tr>
+              <tr>
+                <td><div class="d-flex align-items-center gap-2"><span class="av">👤</span><span class="lh-sm"><b>K. Agbo</b><br><small class="text-muted">+229 01 93 00 00 03</small></span></div></td>
+                <td>Porto-Novo</td>
+                <td>6</td>
+                <td>640 000 F</td>
+                <td>1</td>
+                <td><span class="pill p-ok">Actif</span></td>
+              </tr>
+              <tr>
+                <td><div class="d-flex align-items-center gap-2"><span class="av">👤</span><span class="lh-sm"><b>S. Tokpa</b><br><small class="text-muted">+229 01 94 00 00 04</small></span></div></td>
+                <td>Parakou</td>
+                <td>4</td>
+                <td>820 000 F</td>
+                <td>0</td>
+                <td><span class="pill p-ok">Actif</span></td>
+              </tr>
+              <tr>
+                <td><div class="d-flex align-items-center gap-2"><span class="av">👤</span><span class="lh-sm"><b>Atelier Couture Zoé</b><br><small class="text-muted">+229 01 95 00 00 05</small></span></div></td>
+                <td>Cotonou</td>
+                <td>21</td>
+                <td>3 900 000 F</td>
+                <td>0</td>
+                <td><span class="pill p-ok">Actif</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
