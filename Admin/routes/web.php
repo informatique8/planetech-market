@@ -2,9 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::redirect('/', '/admin/connexion');
 
 Route::prefix('admin')->group(function () {
     Route::get('/connexion', function () {
