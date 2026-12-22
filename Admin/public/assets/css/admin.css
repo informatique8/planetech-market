@@ -25,3 +25,112 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);c
 details>summary{list-style:none;cursor:pointer}
 body.login{display:flex;align-items:center;justify-content:center;min-height:100vh;background:radial-gradient(800px 400px at 20% 0,#CBEBDA,transparent),var(--bg)}
 @media(max-width:991px){.shell{grid-template-columns:1fr}.sb{position:static;height:auto;display:flex;gap:.3rem;overflow:auto;padding:.6rem}.sb h6,.sb .logo{display:none}.sb a.n{white-space:nowrap}.top{padding:.7rem 1rem}.content{padding:1rem}}
+
+
+.sb {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 18px 12px;
+  background: linear-gradient(180deg, #14532d 0%, #0f3d2e 100%);
+  color: #ecfdf5;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sb .logo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 14px;
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.sb .logo span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #dcfce7;
+}
+
+.sb h6 {
+  margin: 14px 12px 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(209, 250, 229, 0.65);
+}
+
+.sb a.n {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: rgba(236, 253, 245, 0.88);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+}
+
+.sb a.n i {
+  font-size: 1rem;
+  color: rgba(167, 243, 208, 0.85);
+  transition: color 0.16s ease;
+}
+
+.sb a.n:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.sb a.n:hover i {
+  color: #ffffff;
+}
+
+.sb a.n:active {
+  transform: scale(0.99);
+}
+
+/* Lien actif / cliqué : fond blanc bien net sur l'aside vert */
+.sb a.n.on {
+  background: #ffffff;
+  color: #14532d;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+}
+
+.sb a.n.on i {
+  color: #16a34a;
+}
+
+.sb a.n .bd {
+  margin-left: auto;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.sb a.n.on .bd {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.sb a.n.logout:hover {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fecaca;
+}
+
+.sb a.n.logout:hover i {
+  color: #fecaca;
+}
