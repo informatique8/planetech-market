@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\SubCategoryController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -23,9 +25,17 @@ Route::prefix('admin')->group(function () {
         return view('admin-avis');
     })->name('admin.avis');
 
-    Route::get('/categories', function () {
-        return view('admin-categories');
-    })->name('admin.categories');
+    // Sous-catégories (contrôleur)
+    Route::get('/sous_categories', [SubCategoryController::class, 'index'])->name('admin.sous_categories');
+    Route::post('/sous_categories', [SubCategoryController::class, 'store'])->name('admin.sous_categories.store');
+    Route::put('/sous_categories/{category}', [SubCategoryController::class, 'update'])->name('admin.sous_categories.update');
+    Route::delete('/sous_categories/{category}', [SubCategoryController::class, 'destroy'])->name('admin.sous_categories.destroy');
+
+    // Catégories générales (contrôleur)
+    Route::get('/categories', [CategoryController::class, 'index'])->name('admin.categories');
+    Route::post('/categories', [CategoryController::class, 'store'])->name('admin.categories.store');
+    Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
+    Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('admin.categories.destroy');
 
     Route::get('/commandes', function () {
         return view('admin-commandes');
