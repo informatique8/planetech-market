@@ -33,7 +33,7 @@
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
           <h3 class="fw-bold mb-0">Sous-catégories &amp; attributs</h3>
-          <small class="text-muted">Niv. 1 obligatoire · Niv. 2, 3 et 4 optionnels · Photo visuelle recommandée</small>
+          <small class="text-muted">Niv. 1 obligatoire · Niv. 2, 3 et 4 optionnels · Photo obligatoire</small>
         </div>
         <a href="{{ route('admin.categories') }}" class="btn btn-sm btn-outline-secondary">
           Gérer les catégories générales
@@ -92,6 +92,7 @@
                 <h6 class="mb-0">Modifier (niv. {{ $editing->level }})</h6>
                 <a href="{{ route('admin.sous_categories') }}" class="small">Annuler</a>
               </div>
+
               <form action="{{ route('admin.sous_categories.update', $editing) }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
@@ -99,9 +100,23 @@
                 <label class="form-label">Nom</label>
                 <input type="text" name="name" class="form-control mb-2" value="{{ old('name', $editing->name) }}" required>
 
-                <label class="form-label">Photo de la sous-catégorie <small class="text-muted">(optionnel)</small></label>
-                <input type="file" name="image" id="editImageInput" accept="image/jpeg,image/png,image/webp" class="form-control mb-2">
-                <div class="mb-2">
+                <label class="form-label">
+                  Photo de la sous-catégorie
+                  @if(!$editing->image)
+                    <span class="text-danger">*</span>
+                  @else
+                    <small class="text-muted">(optionnel, laisser vide pour garder)</small>
+                  @endif
+                </label>
+                <input
+                  type="file"
+                  name="image"
+                  id="editImageInput"
+                  accept="image/jpeg,image/png,image/webp"
+                  class="form-control mb-2"
+                  @if(!$editing->image) required @endif
+                >
+                <div class="mb-3">
                   <img
                     id="editImagePreview"
                     src="{{ $editing->image_url ?? '' }}"
@@ -111,10 +126,64 @@
                   >
                 </div>
 
-                <label class="form-label">Attributs (virgules, optionnel)</label>
-                <textarea name="attributes" rows="2" class="form-control mb-3">{{ old('attributes', implode(', ', $editing->attributes ?? [])) }}</textarea>
+                @if($editing->relationLoaded('visualAttributes') && $editing->visualAttributes->isNotEmpty())
+                  <label class="form-label d-block">Attributs visuels enregistrés</label>
+                  <div class="d-flex flex-wrap gap-1 mb-3">
+                    @foreach($editing->visualAttributes as $attr)
+                      <span class="badge rounded-pill bg-light text-dark border d-inline-flex align-items-center gap-1 px-2 py-1">
+                        <img
+                          src="{{ $attr->image_url }}"
+                          alt="{{ $attr->name }}"
+                          class="rounded-circle object-fit-cover"
+                          style="width: 18px; height: 18px;"
+                        >
+                        <span>{{ $attr->name }}</span>
+                        <button
+                          type="submit"
+                          form="delete-attr-{{ $attr->id }}"
+                          class="btn-close ms-1"
+                          style="font-size: 0.55rem;"
+                          aria-label="Supprimer {{ $attr->name }}"
+                          onclick="return confirm('Supprimer cet attribut ?');"
+                        ></button>
+                      </span>
+                    @endforeach
+                  </div>
+                @endif
+
+                <label class="form-label">Nouvel attribut visuel <small class="text-muted">(optionnel)</small></label>
+                <input
+                  type="text"
+                  name="new_attr_name"
+                  id="newAttrName"
+                  class="form-control form-control-sm mb-1"
+                  placeholder="Ex. Caméra solaire 4G ou Short"
+                  value="{{ old('new_attr_name') }}"
+                >
+                <input
+                  type="file"
+                  name="new_attr_image"
+                  id="newAttrImage"
+                  accept="image/jpeg,image/png,image/webp"
+                  class="form-control form-control-sm mb-3"
+                >
+
                 <button class="btn btn-g w-100">Enregistrer</button>
               </form>
+
+              @if($editing->relationLoaded('visualAttributes'))
+                @foreach($editing->visualAttributes as $attr)
+                  <form
+                    id="delete-attr-{{ $attr->id }}"
+                    action="{{ route('admin.sous_categories.attributes.destroy', $attr) }}"
+                    method="POST"
+                    class="d-none"
+                  >
+                    @csrf
+                    @method('DELETE')
+                  </form>
+                @endforeach
+              @endif
             @else
               <h6 class="mb-3">Ajouter une arborescence</h6>
               <form action="{{ route('admin.sous_categories.store') }}" method="POST" enctype="multipart/form-data">
@@ -173,8 +242,18 @@
                   value="{{ old('level_4') }}"
                 >
 
-                <label class="form-label">Photo illustrative <small class="text-muted">(JPG, PNG, WEBP · max 2 Mo)</small></label>
-                <input type="file" name="image" id="createImageInput" accept="image/jpeg,image/png,image/webp" class="form-control mb-2">
+                <label class="form-label">
+                  Photo illustrative <span class="text-danger">*</span>
+                  <small class="text-muted">(JPG, PNG, WEBP · max 2 Mo)</small>
+                </label>
+                <input
+                  type="file"
+                  name="image"
+                  id="createImageInput"
+                  accept="image/jpeg,image/png,image/webp"
+                  class="form-control mb-2"
+                  required
+                >
                 <div class="mb-2">
                   <img
                     id="createImagePreview"
@@ -185,13 +264,28 @@
                   >
                 </div>
 
-                <label class="form-label">Attributs (optionnel)</label>
-                <textarea
-                  name="attributes"
-                  rows="2"
-                  class="form-control mb-3"
-                  placeholder="Puissance (W), Résolution, Batterie…"
-                >{{ old('attributes') }}</textarea>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label class="form-label mb-0">
+                    Attributs visuels <small class="text-muted">(photo obligatoire si ajouté)</small>
+                  </label>
+                  <button type="button" id="addAttrRow" class="btn btn-sm btn-outline-success py-0 px-2">+ Attribut</button>
+                </div>
+                <div id="attrRows" class="mb-3">
+                  <div class="border rounded p-2 mb-2 bg-light-subtle">
+                    <input
+                      type="text"
+                      name="attr_names[]"
+                      class="form-control form-control-sm mb-1 attr-name-input"
+                      placeholder="Ex. Caméra solaire 4G ou Short"
+                    >
+                    <input
+                      type="file"
+                      name="attr_images[]"
+                      accept="image/jpeg,image/png,image/webp"
+                      class="form-control form-control-sm attr-file-input"
+                    >
+                  </div>
+                </div>
 
                 <button class="btn btn-g w-100">Enregistrer la hiérarchie</button>
               </form>
@@ -240,16 +334,57 @@
     const preview = document.getElementById(previewId);
     if (!input || !preview) return;
 
+    let currentUrl = null;
     input.addEventListener('change', () => {
       const file = input.files && input.files[0];
       if (!file) return;
-      preview.src = URL.createObjectURL(file);
+      if (currentUrl) URL.revokeObjectURL(currentUrl);
+      currentUrl = URL.createObjectURL(file);
+      preview.src = currentUrl;
       preview.classList.remove('d-none');
     });
   }
 
   bindPreview('createImageInput', 'createImagePreview');
   bindPreview('editImageInput', 'editImagePreview');
+
+  function bindAttrRow(row) {
+    const nameInput = row.querySelector('.attr-name-input');
+    const fileInput = row.querySelector('.attr-file-input');
+    if (!nameInput || !fileInput) return;
+
+    const syncRequired = () => {
+      fileInput.required = nameInput.value.trim().length > 0;
+    };
+
+    nameInput.addEventListener('input', syncRequired);
+    syncRequired();
+  }
+
+  document.querySelectorAll('#attrRows > div').forEach(bindAttrRow);
+
+  const newAttrName = document.getElementById('newAttrName');
+  const newAttrImage = document.getElementById('newAttrImage');
+  if (newAttrName && newAttrImage) {
+    const syncEditAttr = () => {
+      newAttrImage.required = newAttrName.value.trim().length > 0;
+    };
+    newAttrName.addEventListener('input', syncEditAttr);
+    syncEditAttr();
+  }
+
+  document.getElementById('addAttrRow')?.addEventListener('click', () => {
+    const container = document.getElementById('attrRows');
+    if (!container) return;
+    const div = document.createElement('div');
+    div.className = 'border rounded p-2 mb-2 bg-light-subtle';
+    div.innerHTML = `
+      <input type="text" name="attr_names[]" class="form-control form-control-sm mb-1 attr-name-input" placeholder="Ex. Caméra solaire 4G ou Short">
+      <input type="file" name="attr_images[]" accept="image/jpeg,image/png,image/webp" class="form-control form-control-sm attr-file-input" required>
+    `;
+    container.appendChild(div);
+    bindAttrRow(div);
+  });
 </script>
 </body>
 </html>

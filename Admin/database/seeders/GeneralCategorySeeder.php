@@ -36,6 +36,7 @@ class GeneralCategorySeeder extends Seeder
                 [
                     'name'       => $name,
                     'parent_id'  => null,
+                    'level'      => 0,
                     'attributes' => [],
                     'sort_order' => $index,
                     'is_active'  => true,
