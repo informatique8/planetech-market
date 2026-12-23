@@ -4,7 +4,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\SubCategoryController;
 
-Route::redirect('/', '/admin/connexion');
+Route::get('/', function () {
+    return view('welcome');
+});
 
 Route::prefix('admin')->group(function () {
     Route::get('/connexion', function () {
@@ -24,6 +26,8 @@ Route::prefix('admin')->group(function () {
     })->name('admin.avis');
 
     // Sous-catégories (contrôleur)
+    Route::delete('/sous_categories/attributs/{attribute}', [SubCategoryController::class, 'destroyAttribute'])
+    ->name('admin.sous_categories.attributes.destroy');
     Route::get('/sous_categories', [SubCategoryController::class, 'index'])->name('admin.sous_categories');
     Route::post('/sous_categories', [SubCategoryController::class, 'store'])->name('admin.sous_categories.store');
     Route::put('/sous_categories/{category}', [SubCategoryController::class, 'update'])->name('admin.sous_categories.update');
