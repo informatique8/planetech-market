@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\CategoryAttribute;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -26,32 +27,42 @@ class SubCategoryController extends Controller
 
         $editing = null;
         if ($request->filled('edit')) {
-            $editing = Category::find($request->integer('edit'));
+            $editing = Category::with('visualAttributes')->find($request->integer('edit'));
         }
 
         return view('admin-sous_categories', compact('rootCategories', 'treeData', 'editing'));
     }
 
-   public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'root_id'    => ['required', 'integer', 'exists:categories,id'],
-            'level_1'    => ['required', 'string', 'max:150'],
-            'level_2'    => ['nullable', 'string', 'max:150'],
-            'level_3'    => ['nullable', 'string', 'max:150'],
-            'level_4'    => ['nullable', 'string', 'max:150'],
-            'image'      => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'attributes' => ['nullable', 'string', 'max:500'],
+            'root_id'      => ['required', 'integer', 'exists:categories,id'],
+            'level_1'      => ['required', 'string', 'max:150'],
+            'level_2'      => ['nullable', 'string', 'max:150'],
+            'level_3'      => ['nullable', 'string', 'max:150'],
+            'level_4'      => ['nullable', 'string', 'max:150'],
+            'image'        => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'attr_names'   => ['nullable', 'array'],
+            'attr_names.*' => ['nullable', 'string', 'max:120'],
+            'attr_images'  => ['nullable', 'array'],
+            'attr_images.*'=> ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [
             'image.required' => 'La photo de la sous-catégorie est obligatoire.',
-            'image.image'    => 'Le fichier choisi doit être une image.',
-            'image.mimes'    => 'Formats acceptés : JPG, JPEG, PNG ou WEBP.',
-            'image.max'      => 'La photo ne doit pas dépasser 2 Mo.',
         ]);
 
-        $root = Category::findOrFail($data['root_id']);
-        $attributes = $this->parseAttributes($data['attributes'] ?? null);
+        $attrNames = $data['attr_names'] ?? [];
+        $attrFiles = $request->file('attr_images', []);
 
+        foreach ($attrNames as $i => $attrName) {
+            $clean = trim((string) $attrName);
+            if ($clean !== '' && empty($attrFiles[$i])) {
+                return back()
+                    ->withInput()
+                    ->withErrors(["attr_images.$i" => "La photo est obligatoire pour l'attribut « {$clean} »."]);
+            }
+        }
+
+        $root = Category::findOrFail($data['root_id']);
         $imagePath = $request->file('image')->store('categories', 'public');
 
         $levels = [
@@ -70,7 +81,7 @@ class SubCategoryController extends Controller
         }
 
         $parent = $root;
-        $createdCount = 0;
+        $leafCategory = null;
 
         for ($lvl = 1; $lvl <= $deepestLevel; $lvl++) {
             $name = $levels[$lvl];
@@ -85,62 +96,69 @@ class SubCategoryController extends Controller
                 ->first();
 
             if ($existing) {
-                $updates = [];
-
-                if ($isLeaf && !empty($attributes)) {
-                    $updates['attributes'] = array_values(
-                        array_unique(array_merge($existing->attributes ?? [], $attributes))
-                    );
-                }
-
                 if ($isLeaf) {
                     if ($existing->image) {
                         Storage::disk('public')->delete($existing->image);
                     }
-                    $updates['image'] = $imagePath;
+                    $existing->update(['image' => $imagePath]);
                 }
-
-                if (!empty($updates)) {
-                    $existing->update($updates);
-                }
-
                 $parent = $existing;
-                continue;
+            } else {
+                $parent = Category::create([
+                    'name'       => $name,
+                    'slug'       => Category::uniqueSlug($name),
+                    'image'      => $isLeaf ? $imagePath : $imagePath,
+                    'parent_id'  => $parent->id,
+                    'level'      => $lvl,
+                    'attributes' => [],
+                    'sort_order' => (int) Category::where('parent_id', $parent->id)->max('sort_order') + 1,
+                    'is_active'  => true,
+                ]);
             }
 
-            $parent = Category::create([
-                'name'       => $name,
-                'slug'       => Category::uniqueSlug($name),
-                'image'      => $isLeaf ? $imagePath : null,
-                'parent_id'  => $parent->id,
-                'level'      => $lvl,
-                'attributes' => $isLeaf ? $attributes : [],
-                'sort_order' => (int) Category::where('parent_id', $parent->id)->max('sort_order') + 1,
-                'is_active'  => true,
-            ]);
-            $createdCount++;
+            if ($isLeaf) {
+                $leafCategory = $parent;
+            }
+        }
+
+        if ($leafCategory) {
+            foreach ($attrNames as $i => $attrName) {
+                $clean = trim((string) $attrName);
+                if ($clean === '' || empty($attrFiles[$i])) {
+                    continue;
+                }
+
+                $attrPath = $attrFiles[$i]->store('categories/attributes', 'public');
+                CategoryAttribute::create([
+                    'category_id' => $leafCategory->id,
+                    'name'        => $clean,
+                    'image'       => $attrPath,
+                    'sort_order'  => $i,
+                ]);
+            }
         }
 
         return redirect()
             ->route('admin.sous_categories')
-            ->with('success', $createdCount > 0
-                ? "{$createdCount} sous-catégorie(s) ajoutée(s) sous « {$root->name} »."
-                : 'Sous-catégorie mise à jour.');
+            ->with('success', "Sous-catégorie et photos enregistrées sous « {$root->name} ».");
     }
-    
 
     public function update(Request $request, Category $category): RedirectResponse
     {
-        $data = $request->validate([
-            'name'       => ['required', 'string', 'max:150'],
-            'image'      => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'attributes' => ['nullable', 'string', 'max:500'],
+        $rules = [
+            'name'           => ['required', 'string', 'max:150'],
+            'image'          => [$category->image ? 'nullable' : 'required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'new_attr_name'  => ['nullable', 'string', 'max:120'],
+            'new_attr_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ];
+
+        $data = $request->validate($rules, [
+            'image.required' => 'Cette sous-catégorie n’a pas encore de photo : veuillez en ajouter une.',
         ]);
 
         $updates = [
-            'name'       => trim($data['name']),
-            'slug'       => Category::uniqueSlug($data['name'], $category->id),
-            'attributes' => $this->parseAttributes($data['attributes'] ?? null),
+            'name' => trim($data['name']),
+            'slug' => Category::uniqueSlug($data['name'], $category->id),
         ];
 
         if ($request->hasFile('image')) {
@@ -152,9 +170,37 @@ class SubCategoryController extends Controller
 
         $category->update($updates);
 
+        $newAttrName = trim((string) ($data['new_attr_name'] ?? ''));
+        if ($newAttrName !== '') {
+            if (!$request->hasFile('new_attr_image')) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['new_attr_image' => 'La photo est obligatoire pour ajouter un attribut visuel.']);
+            }
+
+            CategoryAttribute::create([
+                'category_id' => $category->id,
+                'name'        => $newAttrName,
+                'image'       => $request->file('new_attr_image')->store('categories/attributes', 'public'),
+                'sort_order'  => (int) $category->visualAttributes()->max('sort_order') + 1,
+            ]);
+        }
+
         return redirect()
             ->route('admin.sous_categories')
             ->with('success', 'Sous-catégorie mise à jour.');
+    }
+
+    public function destroyAttribute(CategoryAttribute $attribute): RedirectResponse
+    {
+        if ($attribute->image) {
+            Storage::disk('public')->delete($attribute->image);
+        }
+        $attribute->delete();
+
+        return redirect()
+            ->route('admin.sous_categories')
+            ->with('success', 'Attribut visuel supprimé.');
     }
 
     public function destroy(Category $category): RedirectResponse
@@ -171,6 +217,12 @@ class SubCategoryController extends Controller
                 ->withErrors(['delete' => 'Supprimez d’abord les niveaux inférieurs de cette sous-catégorie.']);
         }
 
+        foreach ($category->visualAttributes as $attr) {
+            if ($attr->image) {
+                Storage::disk('public')->delete($attr->image);
+            }
+        }
+
         if ($category->image) {
             Storage::disk('public')->delete($category->image);
         }
@@ -180,19 +232,5 @@ class SubCategoryController extends Controller
         return redirect()
             ->route('admin.sous_categories')
             ->with('success', 'Sous-catégorie supprimée.');
-    }
-
-    private function parseAttributes(?string $raw): array
-    {
-        if (!$raw) {
-            return [];
-        }
-
-        return collect(explode(',', $raw))
-            ->map(fn ($item) => trim($item))
-            ->filter()
-            ->unique()
-            ->values()
-            ->all();
     }
 }

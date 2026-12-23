@@ -15,6 +15,7 @@ class Category extends Model
     protected $fillable = [
         'name',
         'slug',
+        'image',
         'parent_id',
         'level',
         'attributes',
@@ -46,6 +47,15 @@ class Category extends Model
         return $slug;
     }
 
+    public function getImageUrlAttribute(): ?string
+    {
+        if (!$this->image) {
+            return null;
+        }
+
+        return asset('storage/' . ltrim($this->image, '/'));
+    }
+
     public function parent(): BelongsTo
     {
         return $this->belongsTo(self::class, 'parent_id');
@@ -58,8 +68,15 @@ class Category extends Model
             ->orderBy('name');
     }
 
+    public function visualAttributes(): HasMany
+    {
+        return $this->hasMany(CategoryAttribute::class)
+            ->orderBy('sort_order')
+            ->orderBy('name');
+    }
+
     public function childrenRecursive(): HasMany
     {
-        return $this->children()->with('childrenRecursive');
+        return $this->children()->with(['childrenRecursive', 'visualAttributes']);
     }
 }
