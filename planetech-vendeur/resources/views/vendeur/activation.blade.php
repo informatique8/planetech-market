@@ -18,63 +18,7 @@
 
     <div class="shell">
 
-        <aside class="sb">
-
-            <a class="logo" href="{{ route('vendeur.dashboard') }}">
-                Planetech<span>Vendeur</span>
-            </a>
-
-            <h6>Compte non activé</h6>
-
-            <a class="n on" href="{{ route('vendeur.activation') }}">
-                <i class="bi bi-patch-check"></i>Activation du compte
-            </a>
-
-            <span class="lock">
-                <i class="bi bi-lock-fill"></i>Tableau de bord
-            </span>
-
-            <span class="lock">
-                <i class="bi bi-lock-fill"></i>Commandes
-            </span>
-
-            <span class="lock">
-                <i class="bi bi-lock-fill"></i>Devis & messages
-            </span>
-
-            <span class="lock">
-                <i class="bi bi-lock-fill"></i>Catalogue produits
-            </span>
-
-            <span class="lock">
-                <i class="bi bi-lock-fill"></i>Ajouter un produit
-            </span>
-
-            <span class="lock">
-                <i class="bi bi-lock-fill"></i>Logistique
-            </span>
-
-            <span class="lock">
-                <i class="bi bi-lock-fill"></i>Avis & badge
-            </span>
-
-            <span class="lock">
-                <i class="bi bi-lock-fill"></i>Portefeuille
-            </span>
-
-            <span class="lock">
-                <i class="bi bi-lock-fill"></i>Litiges
-            </span>
-
-            <span class="lock">
-                <i class="bi bi-lock-fill"></i>Profil & dossier légal
-            </span>
-
-            <a class="n mt-4" href="{{ route('vendeur.connexion') }}">
-                <i class="bi bi-box-arrow-left"></i>Déconnexion
-            </a>
-
-        </aside>
+        @include('partials.sidebar')
 
         <div class="main">
 
