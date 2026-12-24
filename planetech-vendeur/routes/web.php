@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Vendeur\ProductController;
 
 Route::redirect('/', '/vendeur/connexion');
 
@@ -8,8 +9,9 @@ Route::prefix('vendeur')->name('vendeur.')->group(function () {
     Route::view('/connexion', 'vendeur.connexion')->name('connexion');
     Route::view('/dashboard', 'vendeur.dashboard')->name('dashboard');
     Route::view('/activation', 'vendeur.activation')->name('activation');
-    Route::view('/catalogue', 'vendeur.catalogue')->name('catalogue');
-    Route::view('/produit-edit', 'vendeur.produit-edit')->name('produit-edit');
+    Route::get('/catalogue', [ProductController::class, 'index'])->name('catalogue');
+    Route::get('/produit-edit', [ProductController::class, 'create'])->name('produit-edit');
+    Route::post('/produits', [ProductController::class, 'store'])->name('produits.store');
     Route::view('/commandes', 'vendeur.commandes')->name('commandes');
     Route::view('/commande-detail', 'vendeur.commande-detail')->name('commande-detail');
     Route::view('/devis', 'vendeur.devis')->name('devis');

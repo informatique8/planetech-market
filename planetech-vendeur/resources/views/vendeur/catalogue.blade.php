@@ -1,11 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-
     <title>Catalogue produits · Espace vendeur</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -15,373 +13,159 @@
 </head>
 
 <body>
+<div class="shell">
 
-    <div class="shell">
+    {{-- ===== MENU LATÉRAL ===== --}}
+    @include('partials.sidebar')
 
-        <aside class="sb">
+    <div class="main">
 
-            <a class="logo" href="{{ route('vendeur.dashboard') }}">
-                Planetech<span>Vendeur</span>
-            </a>
+        {{-- ===== BARRE DU HAUT ===== --}}
+        <div class="top">
+            <form action="{{ route('vendeur.commandes') }}">
+                <input class="form-control" placeholder="Rechercher commande, produit, acheteur…">
+            </form>
 
-            <h6>Pilotage</h6>
+            <span class="ms-auto d-flex align-items-center gap-3">
 
-            <a class="n " href="{{ route('vendeur.dashboard') }}">
-                <i class="bi bi-speedometer2"></i>Tableau de bord
-            </a>
-
-            <a class="n " href="{{ route('vendeur.commandes') }}">
-                <i class="bi bi-receipt"></i>Commandes<span class="bd">6</span>
-            </a>
-
-            <a class="n " href="{{ route('vendeur.devis') }}">
-                <i class="bi bi-chat-dots"></i>Devis & messages<span class="bd">3</span>
-            </a>
-
-            <h6>Boutique</h6>
-
-            <a class="n on" href="{{ route('vendeur.catalogue') }}">
-                <i class="bi bi-box-seam"></i>Catalogue produits
-            </a>
-
-            <a class="n " href="{{ route('vendeur.produit-edit') }}">
-                <i class="bi bi-plus-square"></i>Ajouter un produit
-            </a>
-
-            <a class="n " href="{{ route('vendeur.logistique') }}">
-                <i class="bi bi-truck"></i>Logistique
-            </a>
-
-            <a class="n " href="{{ route('vendeur.avis') }}">
-                <i class="bi bi-star"></i>Avis & badge
-            </a>
-
-            <h6>Finance</h6>
-
-            <a class="n " href="{{ route('vendeur.portefeuille') }}">
-                <i class="bi bi-wallet2"></i>Portefeuille
-            </a>
-
-            <a class="n " href="{{ route('vendeur.litiges') }}">
-                <i class="bi bi-shield-exclamation"></i>Litiges<span class="bd">1</span>
-            </a>
-
-            <h6>Compte</h6>
-
-            <a class="n " href="{{ route('vendeur.profil') }}">
-                <i class="bi bi-person-badge"></i>Profil & dossier légal
-            </a>
-
-            <a class="n mt-4" href="{{ route('vendeur.connexion') }}">
-                <i class="bi bi-box-arrow-left"></i>Déconnexion
-            </a>
-
-        </aside>
-
-        <div class="main">
-
-            <div class="top">
-
-                <form action="{{ route('vendeur.commandes') }}">
-                    <input class="form-control" placeholder="Rechercher commande, produit, acheteur…">
-                </form>
-
-                <span class="ms-auto d-flex align-items-center gap-3">
-
-                    <span class="d-none d-md-block">
-                        <span class="pill p-ok">Boutique visible</span>
-                        <span class="pill p-w">Or · Confiance</span>
-                    </span>
-
-                    <a href="{{ route('vendeur.devis') }}" class="position-relative text-dark fs-5">
-                        <i class="bi bi-bell"></i>
-                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                            3
-                        </span>
-                    </a>
-
-                    <span class="d-flex align-items-center gap-2">
-
-                        <span class="av">☀️</span>
-
-                        <span class="lh-1">
-                            <b>SolarTech Cotonou</b>
-                            <br>
-                            <small class="text-muted">Cadjèhoun, Cotonou</small>
-                        </span>
-
-                    </span>
-
+                <span class="d-none d-md-block">
+                    <span class="pill p-ok">Boutique visible</span>
+                    <span class="pill p-w">Or · Confiance</span>
                 </span>
 
+                <a href="{{ route('vendeur.devis') }}" class="position-relative text-dark fs-5">
+                    <i class="bi bi-bell"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">3</span>
+                </a>
+
+                <span class="d-flex align-items-center gap-2">
+                    <span class="av">☀️</span>
+                    <span class="lh-1">
+                        <b>SolarTech Cotonou</b><br>
+                        <small class="text-muted">Cadjèhoun, Cotonou</small>
+                    </span>
+                </span>
+
+            </span>
+        </div>
+
+        {{-- ===== CONTENU ===== --}}
+        <div class="content">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                <div>
+                    <h3 class="fw-bold mb-0">Catalogue produits</h3>
+                    <small class="text-muted">Chaque fiche est publiée après validation par Planetech</small>
+                </div>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-sm btn-g" href="{{ route('vendeur.produit-edit') }}">+ Ajouter un produit</a>
+                </div>
             </div>
 
-            <div class="content">
-
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-
-                    <div>
-                        <h3 class="fw-bold mb-0">Catalogue produits</h3>
-                        <small class="text-muted">Chaque fiche est publiée après validation par Planetech</small>
-                    </div>
-
-                    <div class="d-flex gap-2">
-                        <a class="btn btn-sm btn-g" href="{{ route('vendeur.produit-edit') }}">
-                            + Ajouter un produit
-                        </a>
-                    </div>
-
+            @if (session('success'))
+                <div class="ban mb-3">
+                    <i class="bi bi-check-circle-fill text-success"></i> {{ session('success') }}
                 </div>
+            @endif
 
-                <div class="d-flex gap-2 flex-wrap mb-3">
+            {{-- Filtres --}}
+            <div class="d-flex gap-2 flex-wrap mb-3">
+                <span class="btn btn-sm btn-g">Tous ({{ $products->count() }})</span>
+                <span class="btn btn-sm btn-o">Publiés ({{ $products->where('statut', 'publie')->count() }})</span>
+                <span class="btn btn-sm btn-o">En modération ({{ $products->where('statut', 'moderation')->count() }})</span>
+                <span class="btn btn-sm btn-o">Refusés ({{ $products->where('statut', 'refuse')->count() }})</span>
+                <span class="btn btn-sm btn-o">Ruptures ({{ $products->filter(fn ($p) => $p->stock_total === 0)->count() }})</span>
+            </div>
 
-                    <span class="btn btn-sm btn-g">Tous (6)</span>
-                    <span class="btn btn-sm btn-o">Publiés (4)</span>
-                    <span class="btn btn-sm btn-o">En modération (1)</span>
-                    <span class="btn btn-sm btn-o">Refusés (1)</span>
-                    <span class="btn btn-sm btn-o">Ruptures (2)</span>
+            {{-- Tableau des produits --}}
+            <div class="ca">
+                <div class="table-responsive">
+                    <table class="tbl">
+                        <thead>
+                            <tr>
+                                <th>Produit</th>
+                                <th>Catégorie</th>
+                                <th>Prix dès</th>
+                                <th>MOQ</th>
+                                <th>Stock</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
 
+                        <tbody>
+
+                            @php
+                                $stockMax = max(1, (int) $products->max('stock_total'));
+                            @endphp
+
+                            @forelse ($products as $product)
+
+                                @php
+                                    $statuts = [
+                                        'publie'     => ['p-ok', 'Publié'],
+                                        'moderation' => ['p-w', 'En modération'],
+                                        'refuse'     => ['p-b', 'Refusé'],
+                                        'brouillon'  => ['p-m', 'Brouillon'],
+                                    ];
+                                    [$classe, $libelle] = $statuts[$product->statut] ?? ['p-m', $product->statut];
+                                @endphp
+
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            @if (! empty($product->images))
+                                                <img src="{{ asset('storage/' . $product->images[0]) }}" alt="{{ $product->nom }}" class="rounded" style="width:42px;height:42px;object-fit:cover">
+                                            @else
+                                                <span class="av">📦</span>
+                                            @endif
+                                            <span class="lh-sm">
+                                                <b>{{ $product->nom }}</b><br>
+                                                <small class="text-muted">{{ $product->sku }}</small>
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>{{ $product->categorie }}</td>
+                                    <td>
+                                        @if ($product->prix_des !== null)
+                                            {{ number_format($product->prix_des, 0, ',', ' ') }} F
+                                        @else
+                                            —
+                                        @endif
+                                    </td>
+                                    <td>{{ $product->moq }}</td>
+                                    <td>
+                                        @if ($product->stock_total !== null)
+                                            <div class="prog" style="width:90px"><i style="width:{{ round($product->stock_total / $stockMax * 100) }}%"></i></div>
+                                            <small>{{ $product->stock_total }} en stock</small>
+                                        @else
+                                            <small class="text-muted">—</small>
+                                        @endif
+                                    </td>
+                                    <td><span class="pill {{ $classe }}">{{ $libelle }}</span></td>
+                                    <td><a class="btn btn-sm btn-o" href="{{ route('vendeur.produit-edit') }}">Modifier</a></td>
+                                </tr>
+
+                            @empty
+
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-4">
+                                        Aucun produit pour le moment.
+                                        <a href="{{ route('vendeur.produit-edit') }}">Ajouter votre premier produit</a>
+                                    </td>
+                                </tr>
+
+                            @endforelse
+
+                        </tbody>
+                    </table>
                 </div>
-
-                <div class="ca">
-
-                    <div class="table-responsive">
-
-                        <table class="tbl">
-
-                            <thead>
-                                <tr>
-                                    <th>Produit</th>
-                                    <th>Catégorie</th>
-                                    <th>Prix dès</th>
-                                    <th>MOQ</th>
-                                    <th>Stock</th>
-                                    <th>Statut</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <span class="av">📹</span>
-                                            <span class="lh-sm">
-                                                <b>Caméra solaire 4G extérieure 2K</b>
-                                                <br>
-                                                <small class="text-muted">SE-4G-2K</small>
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>Caméras solaires</td>
-                                    <td>65 000 F</td>
-                                    <td>2</td>
-
-                                    <td>
-                                        <div class="prog" style="width:90px">
-                                            <i style="width:60%"></i>
-                                        </div>
-                                        <small>120 en stock</small>
-                                    </td>
-
-                                    <td>
-                                        <span class="pill p-ok">Publié</span>
-                                    </td>
-
-                                    <td>
-                                        <a class="btn btn-sm btn-o" href="{{ route('vendeur.produit-edit') }}">
-                                            Modifier
-                                        </a>
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <span class="av">🔆</span>
-                                            <span class="lh-sm">
-                                                <b>Kit panneau solaire 200W + batterie</b>
-                                                <br>
-                                                <small class="text-muted">SB-200W</small>
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>Panneaux & kits</td>
-                                    <td>185 000 F</td>
-                                    <td>1</td>
-
-                                    <td>
-                                        <div class="prog" style="width:90px">
-                                            <i style="width:19%"></i>
-                                        </div>
-                                        <small>38 en stock</small>
-                                    </td>
-
-                                    <td>
-                                        <span class="pill p-ok">Publié</span>
-                                    </td>
-
-                                    <td>
-                                        <a class="btn btn-sm btn-o" href="{{ route('vendeur.produit-edit') }}">
-                                            Modifier
-                                        </a>
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <span class="av">📷</span>
-                                            <span class="lh-sm">
-                                                <b>Caméra IP WiFi 360°</b>
-                                                <br>
-                                                <small class="text-muted">IM-360</small>
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>Caméras</td>
-                                    <td>14 500 F</td>
-                                    <td>5</td>
-
-                                    <td>
-                                        <div class="prog" style="width:90px">
-                                            <i style="width:100%"></i>
-                                        </div>
-                                        <small>200 en stock</small>
-                                    </td>
-
-                                    <td>
-                                        <span class="pill p-w">En modération</span>
-                                    </td>
-
-                                    <td>
-                                        <a class="btn btn-sm btn-o" href="{{ route('vendeur.produit-edit') }}">
-                                            Modifier
-                                        </a>
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <span class="av">🔌</span>
-                                            <span class="lh-sm">
-                                                <b>Onduleur hybride 3 kVA</b>
-                                                <br>
-                                                <small class="text-muted">FL-3KVA</small>
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>Onduleurs</td>
-                                    <td>245 000 F</td>
-                                    <td>1</td>
-
-                                    <td>
-                                        <div class="prog" style="width:90px">
-                                            <i style="width:0%"></i>
-                                        </div>
-                                        <small>0 en stock</small>
-                                    </td>
-
-                                    <td>
-                                        <span class="pill p-ok">Publié</span>
-                                    </td>
-
-                                    <td>
-                                        <a class="btn btn-sm btn-o" href="{{ route('vendeur.produit-edit') }}">
-                                            Modifier
-                                        </a>
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <span class="av">🔋</span>
-                                            <span class="lh-sm">
-                                                <b>Batterie gel 200 Ah</b>
-                                                <br>
-                                                <small class="text-muted">BG-200</small>
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>Batteries</td>
-                                    <td>140 000 F</td>
-                                    <td>1</td>
-
-                                    <td>
-                                        <div class="prog" style="width:90px">
-                                            <i style="width:0%"></i>
-                                        </div>
-                                        <small>0 en stock</small>
-                                    </td>
-
-                                    <td>
-                                        <span class="pill p-b">Refusé</span>
-                                        <br>
-                                        <small class="text-danger">Photos floues</small>
-                                    </td>
-
-                                    <td>
-                                        <a class="btn btn-sm btn-o" href="{{ route('vendeur.produit-edit') }}">
-                                            Modifier
-                                        </a>
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <span class="av">💡</span>
-                                            <span class="lh-sm">
-                                                <b>Lampadaire solaire 120 W</b>
-                                                <br>
-                                                <small class="text-muted">LS-120</small>
-                                            </span>
-                                        </div>
-                                    </td>
-
-                                    <td>Éclairage</td>
-                                    <td>52 000 F</td>
-                                    <td>3</td>
-
-                                    <td>
-                                        <div class="prog" style="width:90px">
-                                            <i style="width:32%"></i>
-                                        </div>
-                                        <small>64 en stock</small>
-                                    </td>
-
-                                    <td>
-                                        <span class="pill p-ok">Publié</span>
-                                    </td>
-
-                                    <td>
-                                        <a class="btn btn-sm btn-o" href="{{ route('vendeur.produit-edit') }}">
-                                            Modifier
-                                        </a>
-                                    </td>
-                                </tr>
-
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-                </div>
-
             </div>
 
         </div>
-
     </div>
 
+</div>
 </body>
+
 </html>
