@@ -32,8 +32,8 @@
     <div class="content">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
-          <h3 class="fw-bold mb-0">Sous-catégories &amp; attributs</h3>
-          <small class="text-muted">Niv. 1 obligatoire · Niv. 2, 3 et 4 optionnels · Photo obligatoire</small>
+          <h3 class="fw-bold mb-0">Catégories &amp; attributs</h3>
+          <small class="text-muted"></small>
         </div>
         <a href="{{ route('admin.categories') }}" class="btn btn-sm btn-outline-secondary">
           Gérer les catégories générales
