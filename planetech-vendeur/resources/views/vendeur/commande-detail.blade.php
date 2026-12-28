@@ -18,65 +18,7 @@
 
     <div class="shell">
 
-        <aside class="sb">
-
-            <a class="logo" href="{{ route('vendeur.dashboard') }}">
-                Planetech<span>Vendeur</span>
-            </a>
-
-            <h6>Pilotage</h6>
-
-            <a class="n " href="{{ route('vendeur.dashboard') }}">
-                <i class="bi bi-speedometer2"></i>Tableau de bord
-            </a>
-
-            <a class="n on" href="{{ route('vendeur.commandes') }}">
-                <i class="bi bi-receipt"></i>Commandes<span class="bd">6</span>
-            </a>
-
-            <a class="n " href="{{ route('vendeur.devis') }}">
-                <i class="bi bi-chat-dots"></i>Devis & messages<span class="bd">3</span>
-            </a>
-
-            <h6>Boutique</h6>
-
-            <a class="n " href="{{ route('vendeur.catalogue') }}">
-                <i class="bi bi-box-seam"></i>Catalogue produits
-            </a>
-
-            <a class="n " href="{{ route('vendeur.produit-edit') }}">
-                <i class="bi bi-plus-square"></i>Ajouter un produit
-            </a>
-
-            <a class="n " href="{{ route('vendeur.logistique') }}">
-                <i class="bi bi-truck"></i>Logistique
-            </a>
-
-            <a class="n " href="{{ route('vendeur.avis') }}">
-                <i class="bi bi-star"></i>Avis & badge
-            </a>
-
-            <h6>Finance</h6>
-
-            <a class="n " href="{{ route('vendeur.portefeuille') }}">
-                <i class="bi bi-wallet2"></i>Portefeuille
-            </a>
-
-            <a class="n " href="{{ route('vendeur.litiges') }}">
-                <i class="bi bi-shield-exclamation"></i>Litiges<span class="bd">1</span>
-            </a>
-
-            <h6>Compte</h6>
-
-            <a class="n " href="{{ route('vendeur.profil') }}">
-                <i class="bi bi-person-badge"></i>Profil & dossier légal
-            </a>
-
-            <a class="n mt-4" href="{{ route('vendeur.connexion') }}">
-                <i class="bi bi-box-arrow-left"></i>Déconnexion
-            </a>
-
-        </aside>
+        @include('partials.sidebar')
 
         <div class="main">
 
