@@ -7,16 +7,28 @@ use App\Models\Product;
 
 class CategoryController extends Controller
 {
-    public function index()
+    private function categories()
     {
-        $categories = Category::with('children')
+        return Category::with('children')
             ->where('is_active', true)
             ->whereNull('parent_id')
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();
+    }
+
+    public function index($c = null)
+    {
+        $categories = $this->categories();
+        $parent = null;
+
+        if ($c !== null) {
+            $parent = $categories->get((int) $c);
+            abort_unless($parent, 404);
+        }
 
         $products = Product::where('statut', 'publie')
+            ->when($parent, fn ($q) => $q->where('categorie', $parent->name))
             ->latest()
             ->get();
 
@@ -25,30 +37,20 @@ class CategoryController extends Controller
 
     public function subcategory($c, $s)
     {
-        $categories = Category::with('children')
-            ->where('is_active', true)
-            ->whereNull('parent_id')
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get();
-
-        $parent = $categories->get((int) $c);
-
+        $parent = $this->categories()->get((int) $c);
         abort_unless($parent, 404);
 
         $subcategory = $parent->children->get((int) $s);
-
         abort_unless($subcategory, 404);
 
-        $products = Product::where('categorie', $parent->name)
-    ->where('sous_categorie', $subcategory->name)
-    ->latest()
-    ->get();
+        $products = Product::where('statut', 'publie')
+            ->where('categorie', $parent->name)
+            ->where('sous_categorie', $subcategory->name)
+            ->latest()
+            ->get();
 
-        return view('catalogue-sous-categorie', compact(
-            'parent',
-            'subcategory',
-            'products'
-        ));
+        $categories = $this->categories();
+        
+        return view('catalogue', compact('categories', 'parent', 'subcategory', 'products'));
     }
 }
