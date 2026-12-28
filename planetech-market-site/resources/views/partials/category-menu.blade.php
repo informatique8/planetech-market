@@ -1,4 +1,3 @@
-
 @php
     $categoryIcons = [
         'bi-sun',
@@ -39,7 +38,10 @@
 
                         <div class="g">
                             @foreach($category->children as $subcategory)
-                                <a href="{{ route('catalogue.sous_categorie', [$category->slug, $subcategory->slug]) }}">
+                                @php
+                                    $subSlug = $subcategory->slug ?: \Illuminate\Support\Str::slug($subcategory->name);
+                                @endphp
+                                <a href="{{ route('catalogue.attribute', [$category->slug, $subSlug]) }}">
                                     <span>
                                         @if($subcategory->image)
                                             <img
