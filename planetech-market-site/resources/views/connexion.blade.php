@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -8,17 +9,17 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
-    <link href="assets/css/style.css" rel="stylesheet">
+    <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
 </head>
 
 <body>
     <div class="auth-top">
         <div class="container d-flex justify-content-between align-items-center py-3">
-            <a class="logo" href="index.html">
+            <a class="logo" href="{{ route('accueil') }}">
                 Planetech<span>Market</span>
             </a>
 
-            <a href="index.html" class="small text-decoration-none">
+            <a href="{{ route('accueil') }}" class="small text-decoration-none">
                 <i class="bi bi-arrow-left"></i> Retour à l'accueil
             </a>
         </div>
@@ -60,18 +61,26 @@
                 <span>OU</span>
             </div>
 
-            <form action="index.html">
+            <form action="{{ route('connexion.login') }}" method="POST">
+                @csrf
+
                 <div class="input-group mb-3">
                     <span class="input-group-text bg-white">
                         <i class="bi bi-envelope"></i>
                     </span>
                     <input
-                        type="text"
+                        type="email"
+                        name="email"
                         class="form-control fi"
-                        placeholder="Adresse e-mail ou téléphone"
+                        placeholder="Adresse e-mail"
+                        value="{{ old('email') }}"
                         required
                     >
                 </div>
+
+                @error('email')
+                    <div class="text-danger small mb-2">{{ $message }}</div>
+                @enderror
 
                 <div class="input-group mb-3">
                     <span class="input-group-text bg-white">
@@ -79,31 +88,36 @@
                     </span>
                     <input
                         type="password"
+                        name="password"
                         class="form-control fi"
                         placeholder="Mot de passe"
                         required
                     >
                 </div>
 
-                <button class="btn btn-or w-100 py-3">
+                @error('password')
+                    <div class="text-danger small mb-2">{{ $message }}</div>
+                @enderror
+
+                <button type="submit" class="btn btn-or w-100 py-3">
                     Connexion
                 </button>
             </form>
 
             <p class="mt-3 text-center">
                 Pas encore de compte ?
-                <a href="inscription.html" class="fw-bold">
+                <a href="{{ route('inscription') }}" class="fw-bold">
                     Inscription gratuite
                 </a>
             </p>
 
             <p class="small text-muted text-center mb-0">
                 Démo :
-                <a href="vendeur-dashboard.html">
+                <a href="{{ route('vendeur.dashboard') }}">
                     espace vendeur (non activé)
                 </a>
                 ·
-                <a href="vendeur-dashboard-actif.html">
+                <a href="{{ route('vendeur.dashboard.actif') }}">
                     espace vendeur (activé)
                 </a>
             </p>

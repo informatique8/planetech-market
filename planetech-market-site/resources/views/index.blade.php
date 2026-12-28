@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -8,19 +9,19 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
-    <link href="assets/css/style.css" rel="stylesheet">
+    <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
 </head>
 
 <body>
     <div class="promo">
         Prêts pour 2027 : jusqu'à -20 % sur plus de 5 000 produits
-        <a href="catalogue.html">Profiter</a>
+        <a href="{{ route('catalogue') }}">Profiter</a>
     </div>
 
     <header class="topbar">
         <div class="container">
             <div class="d-flex align-items-center gap-3 py-3 flex-wrap">
-                <a class="logo" href="index.html">
+                <a class="logo" href="{{ route('accueil') }}">
                     Planetech<span>Market</span>
                 </a>
 
@@ -34,19 +35,19 @@
 
                     <span class="small d-none d-lg-block">Français-XOF</span>
 
-                    <a href="chat-v1.html" class="hicon">
+                    <a href="{{ url('/chat-v1') }}" class="hicon">
                         <i class="bi bi-chat-dots"></i>Messages
                     </a>
 
-                    <a href="panier.html" class="hicon">
+                    <a href="{{ route('panier') }}" class="hicon">
                         <i class="bi bi-cart3"></i>Panier
                     </a>
 
-                    <a href="connexion.html" class="hicon">
+                    <a href="{{ route('connexion') }}" class="hicon">
                         <i class="bi bi-person-circle"></i>Connexion
                     </a>
 
-                    <a href="inscription.html" class="btn btn-or">
+                    <a href="{{ route('inscription') }}" class="btn btn-or">
                         <i class="bi bi-person-plus-fill"></i> Créer un compte
                     </a>
                 </div>
@@ -57,8 +58,8 @@
                     <i class="bi bi-list"></i> Toutes les catégories
                 </a>
 
-                <a href="boutiques.html">Boutiques vérifiées</a>
-                <a href="catalogue.html">Catalogue</a>
+                <a href="{{ route('boutiques') }}">Boutiques vérifiées</a>
+                <a href="{{ route('catalogue') }}">Catalogue</a>
 
                 <span class="ms-auto d-none d-md-flex gap-4">
                     <a href="#">À propos</a>
@@ -68,169 +69,17 @@
         </div>
     </header>
 
-    <div class="cm" id="categories">
-        <a href="#" class="cm-bg" aria-label="Fermer"></a>
-
-        <div class="cm-box">
-            <a href="#" class="cm-x">
-                <i class="bi bi-x-lg"></i>
-            </a>
-
-            <div class="cm-wrap">
-                <div class="cm-l">
-                    <a href="#cp0">
-                        <i class="bi bi-sun"></i>
-                        <span>Énergie solaire & sécurité</span>
-                        <i class="bi bi-chevron-right"></i>
-                    </a>
-
-                    <a href="#cp1">
-                        <i class="bi bi-plug"></i>
-                        <span>Électroménager</span>
-                        <i class="bi bi-chevron-right"></i>
-                    </a>
-
-                    <a href="#cp2">
-                        <i class="bi bi-bricks"></i>
-                        <span>Matériaux de construction</span>
-                        <i class="bi bi-chevron-right"></i>
-                    </a>
-
-                    <a href="#cp3">
-                        <i class="bi bi-scissors"></i>
-                        <span>Textiles & pagnes</span>
-                        <i class="bi bi-chevron-right"></i>
-                    </a>
-
-                    <a href="#cp4">
-                        <i class="bi bi-phone"></i>
-                        <span>Téléphonie & informatique</span>
-                        <i class="bi bi-chevron-right"></i>
-                    </a>
-
-                    <a href="#cp5">
-                        <i class="bi bi-basket"></i>
-                        <span>Agroalimentaire</span>
-                        <i class="bi bi-chevron-right"></i>
-                    </a>
-                </div>
-
-                <div class="cm-r">
-                    <div class="cp" id="cp0">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h4 class="fw-bold mb-0">Énergie solaire & sécurité</h4>
-                            <a href="catalogue-c0.html" class="small">Voir toute la catégorie</a>
-                        </div>
-
-                        <div class="g">
-                            <a href="catalogue-c0-s0.html"><span>📹</span>Caméras solaires</a>
-                            <a href="catalogue-c0-s1.html"><span>🔆</span>Panneaux</a>
-                            <a href="catalogue-c0-s2.html"><span>🔋</span>Batteries</a>
-                            <a href="catalogue-c0-s3.html"><span>💡</span>Lampadaires</a>
-                            <a href="catalogue-c0-s4.html"><span>🔒</span>Alarmes</a>
-                            <a href="catalogue-c0-s5.html"><span>📡</span>Onduleurs</a>
-                            <a href="catalogue-c0.html"><span><i class="bi bi-grid"></i></span>Voir tout</a>
-                        </div>
-                    </div>
-
-                    <div class="cp" id="cp1">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h4 class="fw-bold mb-0">Électroménager</h4>
-                            <a href="catalogue-c1.html" class="small">Voir toute la catégorie</a>
-                        </div>
-
-                        <div class="g">
-                            <a href="catalogue-c1-s0.html"><span>🧊</span>Réfrigérateurs</a>
-                            <a href="catalogue-c1-s1.html"><span>🌀</span>Ventilateurs</a>
-                            <a href="catalogue-c1-s2.html"><span>🍳</span>Cuisinières</a>
-                            <a href="catalogue-c1-s3.html"><span>📺</span>Téléviseurs</a>
-                            <a href="catalogue-c1-s4.html"><span>🧺</span>Machines à laver</a>
-                            <a href="catalogue-c1-s5.html"><span>❄️</span>Climatiseurs</a>
-                            <a href="catalogue-c1.html"><span><i class="bi bi-grid"></i></span>Voir tout</a>
-                        </div>
-                    </div>
-
-                    <div class="cp" id="cp2">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h4 class="fw-bold mb-0">Matériaux de construction</h4>
-                            <a href="catalogue-c2.html" class="small">Voir toute la catégorie</a>
-                        </div>
-
-                        <div class="g">
-                            <a href="catalogue-c2-s0.html"><span>🧱</span>Ciment</a>
-                            <a href="catalogue-c2-s1.html"><span>🔩</span>Fer à béton</a>
-                            <a href="catalogue-c2-s2.html"><span>🚪</span>Portes</a>
-                            <a href="catalogue-c2-s3.html"><span>🏠</span>Tôles</a>
-                            <a href="catalogue-c2-s4.html"><span>🎨</span>Peinture</a>
-                            <a href="catalogue-c2-s5.html"><span>🪵</span>Bois</a>
-                            <a href="catalogue-c2.html"><span><i class="bi bi-grid"></i></span>Voir tout</a>
-                        </div>
-                    </div>
-
-                    <div class="cp" id="cp3">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h4 class="fw-bold mb-0">Textiles & pagnes</h4>
-                            <a href="catalogue-c3.html" class="small">Voir toute la catégorie</a>
-                        </div>
-
-                        <div class="g">
-                            <a href="catalogue-c3-s0.html"><span>🧵</span>Pagnes Wax</a>
-                            <a href="catalogue-c3-s1.html"><span>👗</span>Tissus</a>
-                            <a href="catalogue-c3-s2.html"><span>🧢</span>Casquettes</a>
-                            <a href="catalogue-c3-s3.html"><span>👕</span>Uniformes</a>
-                            <a href="catalogue-c3-s4.html"><span>🪡</span>Couture</a>
-                            <a href="catalogue-c3-s5.html"><span>🛍️</span>Friperie</a>
-                            <a href="catalogue-c3.html"><span><i class="bi bi-grid"></i></span>Voir tout</a>
-                        </div>
-                    </div>
-
-                    <div class="cp" id="cp4">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h4 class="fw-bold mb-0">Téléphonie & informatique</h4>
-                            <a href="catalogue-c4.html" class="small">Voir toute la catégorie</a>
-                        </div>
-
-                        <div class="g">
-                            <a href="catalogue-c4-s0.html"><span>📱</span>Smartphones</a>
-                            <a href="catalogue-c4-s1.html"><span>💻</span>Ordinateurs</a>
-                            <a href="catalogue-c4-s2.html"><span>🎧</span>Écouteurs</a>
-                            <a href="catalogue-c4-s3.html"><span>🔌</span>Chargeurs</a>
-                            <a href="catalogue-c4-s4.html"><span>🖨️</span>Imprimantes</a>
-                            <a href="catalogue-c4-s5.html"><span>📶</span>Routeurs</a>
-                            <a href="catalogue-c4.html"><span><i class="bi bi-grid"></i></span>Voir tout</a>
-                        </div>
-                    </div>
-
-                    <div class="cp" id="cp5">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h4 class="fw-bold mb-0">Agroalimentaire</h4>
-                            <a href="catalogue-c5.html" class="small">Voir toute la catégorie</a>
-                        </div>
-
-                        <div class="g">
-                            <a href="catalogue-c5-s0.html"><span>🌾</span>Gari</a>
-                            <a href="catalogue-c5-s1.html"><span>🌽</span>Maïs</a>
-                            <a href="catalogue-c5-s2.html"><span>🥜</span>Arachides</a>
-                            <a href="catalogue-c5-s3.html"><span>🌶️</span>Piment</a>
-                            <a href="catalogue-c5-s4.html"><span>🥥</span>Huile de palme</a>
-                            <a href="catalogue-c5-s5.html"><span>🐟</span>Poisson fumé</a>
-                            <a href="catalogue-c5.html"><span><i class="bi bi-grid"></i></span>Voir tout</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    @include('partials.category-menu')
 
     <section class="hero-bg">
         <div class="container text-center">
             <div class="tabs-s">
-                <a class="on" href="catalogue.html">Produits</a>
-                <a href="boutiques.html">Boutiques</a>
-                <a href="#">Bénin</a>
+                <a class="on" href="{{ route('catalogue') }}">Produits</a>
+                <a href="{{ route('boutiques') }}">Boutiques</a>
+                <a href="{{ route('catalogue') }}">Bénin</a>
             </div>
 
-            <form class="bigsearch text-start" action="catalogue.html">
+            <form class="bigsearch text-start" action="{{ route('catalogue') }}" method="GET">
                 <input type="text" name="q" placeholder="Caméra solaire 4G…">
 
                 <div class="d-flex align-items-center flex-wrap gap-2">
@@ -246,7 +95,7 @@
                         <input type="file" hidden>
                     </label>
 
-                    <button class="btn btn-or ms-auto px-4">
+                    <button class="btn btn-or ms-auto px-4" type="submit">
                         <i class="bi bi-search"></i> Rechercher
                     </button>
                 </div>
@@ -354,7 +203,7 @@
             <div class="col-md-4 col-lg-2">
                 <div class="hc">
                     <h6>Historique de navigation</h6>
-                    <a class="ft position-relative" style="background:#E7E9F7;height:210px" href="produit-7.html">📱</a>
+                    <a class="ft position-relative" style="background:#E7E9F7;height:210px" href="{{ url('/produit-7') }}">📱</a>
                 </div>
             </div>
 
@@ -362,7 +211,7 @@
                 <div class="hc">
                     <h6>Recherches fréquentes</h6>
                     <div class="small text-muted mb-2">Caméras solaires</div>
-                    <a class="ft" style="background:#E2F3EA" href="catalogue-c0.html">📹</a>
+                    <a class="ft" style="background:#E2F3EA" href="{{ url('/catalogue-c0') }}">📹</a>
                 </div>
             </div>
 
@@ -370,7 +219,7 @@
                 <div class="hc">
                     <h6>Recherches fréquentes</h6>
                     <div class="small text-muted mb-2">Réfrigérateurs</div>
-                    <a class="ft" style="background:#E6EEFB" href="catalogue-c1.html">🧊</a>
+                    <a class="ft" style="background:#E6EEFB" href="{{ url('/catalogue-c1') }}">🧊</a>
                 </div>
             </div>
 
@@ -383,7 +232,7 @@
 
                     <div class="fs-1">🔆🧊🧵</div>
 
-                    <a href="catalogue.html" class="btn btn-light fw-bold align-self-start">
+                    <a href="{{ route('catalogue') }}" class="btn btn-light fw-bold align-self-start">
                         Voir plus
                     </a>
                 </div>
@@ -398,15 +247,15 @@
         <div class="row g-3">
             <div class="col-6 col-md-4 col-lg-3">
                 <div class="card-p d-flex flex-column">
-                    <a href="produit-1.html">
+                    <a href="{{ url('/produit-1') }}">
                         <div class="ph" style="background:#E2F3EA">📹</div>
                     </a>
 
                     <div class="p-3 d-flex flex-column flex-grow-1">
-                        <a href="produit-1.html" class="ttl">Caméra solaire 4G extérieure 2K</a>
+                        <a href="{{ url('/produit-1') }}" class="ttl">Caméra solaire 4G extérieure 2K</a>
                         <div class="price">FCFA 54 000–65 000</div>
                         <div class="meta mb-2">MOQ : 2 pièce(s) · 177 vendus</div>
-                        <a class="sup" href="boutique-v1.html">
+                        <a class="sup" href="{{ url('/boutique-v1') }}">
                             <i class="bi bi-shop"></i> SolarTech Cotonou
                         </a>
                         <div class="meta mb-3">
@@ -414,10 +263,10 @@
                         </div>
 
                         <div class="mt-auto d-grid gap-2">
-                            <a class="btn btn-out-or btn-sm" href="panier.html">
+                            <a class="btn btn-out-or btn-sm" href="{{ route('panier') }}">
                                 <i class="bi bi-cart-plus"></i> Ajouter au panier
                             </a>
-                            <a class="btn btn-mint btn-sm" href="chat-v1.html">
+                            <a class="btn btn-mint btn-sm" href="{{ url('/chat-v1') }}">
                                 <i class="bi bi-chat-dots"></i> Discuter avec le vendeur
                             </a>
                         </div>
@@ -427,15 +276,15 @@
 
             <div class="col-6 col-md-4 col-lg-3">
                 <div class="card-p d-flex flex-column">
-                    <a href="produit-2.html">
+                    <a href="{{ url('/produit-2') }}">
                         <div class="ph" style="background:#E2F3EA">🔆</div>
                     </a>
 
                     <div class="p-3 d-flex flex-column flex-grow-1">
-                        <a href="produit-2.html" class="ttl">Kit panneau solaire 200W + batterie</a>
+                        <a href="{{ url('/produit-2') }}" class="ttl">Kit panneau solaire 200W + batterie</a>
                         <div class="price">FCFA 160 000–185 000</div>
                         <div class="meta mb-2">MOQ : 1 pièce(s) · 314 vendus</div>
-                        <a class="sup" href="boutique-v1.html">
+                        <a class="sup" href="{{ url('/boutique-v1') }}">
                             <i class="bi bi-shop"></i> SolarTech Cotonou
                         </a>
                         <div class="meta mb-3">
@@ -443,10 +292,10 @@
                         </div>
 
                         <div class="mt-auto d-grid gap-2">
-                            <a class="btn btn-out-or btn-sm" href="panier.html">
+                            <a class="btn btn-out-or btn-sm" href="{{ route('panier') }}">
                                 <i class="bi bi-cart-plus"></i> Ajouter au panier
                             </a>
-                            <a class="btn btn-mint btn-sm" href="chat-v1.html">
+                            <a class="btn btn-mint btn-sm" href="{{ url('/chat-v1') }}">
                                 <i class="bi bi-chat-dots"></i> Discuter avec le vendeur
                             </a>
                         </div>
@@ -456,15 +305,15 @@
 
             <div class="col-6 col-md-4 col-lg-3">
                 <div class="card-p d-flex flex-column">
-                    <a href="produit-3.html">
+                    <a href="{{ url('/produit-3') }}">
                         <div class="ph" style="background:#E6EEFB">🧊</div>
                     </a>
 
                     <div class="p-3 d-flex flex-column flex-grow-1">
-                        <a href="produit-3.html" class="ttl">Réfrigérateur 250L double porte</a>
+                        <a href="{{ url('/produit-3') }}" class="ttl">Réfrigérateur 250L double porte</a>
                         <div class="price">FCFA 175 000–195 000</div>
                         <div class="meta mb-2">MOQ : 1 pièce(s) · 451 vendus</div>
-                        <a class="sup" href="boutique-v2.html">
+                        <a class="sup" href="{{ url('/boutique-v2') }}">
                             <i class="bi bi-shop"></i> Maison Calavi Électro
                         </a>
                         <div class="meta mb-3">
@@ -472,10 +321,10 @@
                         </div>
 
                         <div class="mt-auto d-grid gap-2">
-                            <a class="btn btn-out-or btn-sm" href="panier.html">
+                            <a class="btn btn-out-or btn-sm" href="{{ route('panier') }}">
                                 <i class="bi bi-cart-plus"></i> Ajouter au panier
                             </a>
-                            <a class="btn btn-mint btn-sm" href="chat-v2.html">
+                            <a class="btn btn-mint btn-sm" href="{{ url('/chat-v2') }}">
                                 <i class="bi bi-chat-dots"></i> Discuter avec le vendeur
                             </a>
                         </div>
@@ -485,15 +334,15 @@
 
             <div class="col-6 col-md-4 col-lg-3">
                 <div class="card-p d-flex flex-column">
-                    <a href="produit-4.html">
+                    <a href="{{ url('/produit-4') }}">
                         <div class="ph" style="background:#E6EEFB">🌀</div>
                     </a>
 
                     <div class="p-3 d-flex flex-column flex-grow-1">
-                        <a href="produit-4.html" class="ttl">Ventilateur sur pied 18 pouces</a>
+                        <a href="{{ url('/produit-4') }}" class="ttl">Ventilateur sur pied 18 pouces</a>
                         <div class="price">FCFA 15 000–18 500</div>
                         <div class="meta mb-2">MOQ : 5 pièce(s) · 588 vendus</div>
-                        <a class="sup" href="boutique-v2.html">
+                        <a class="sup" href="{{ url('/boutique-v2') }}">
                             <i class="bi bi-shop"></i> Maison Calavi Électro
                         </a>
                         <div class="meta mb-3">
@@ -501,10 +350,10 @@
                         </div>
 
                         <div class="mt-auto d-grid gap-2">
-                            <a class="btn btn-out-or btn-sm" href="panier.html">
+                            <a class="btn btn-out-or btn-sm" href="{{ route('panier') }}">
                                 <i class="bi bi-cart-plus"></i> Ajouter au panier
                             </a>
-                            <a class="btn btn-mint btn-sm" href="chat-v2.html">
+                            <a class="btn btn-mint btn-sm" href="{{ url('/chat-v2') }}">
                                 <i class="bi bi-chat-dots"></i> Discuter avec le vendeur
                             </a>
                         </div>
@@ -514,15 +363,15 @@
 
             <div class="col-6 col-md-4 col-lg-3">
                 <div class="card-p d-flex flex-column">
-                    <a href="produit-5.html">
+                    <a href="{{ url('/produit-5') }}">
                         <div class="ph" style="background:#F3EBDD">🧱</div>
                     </a>
 
                     <div class="p-3 d-flex flex-column flex-grow-1">
-                        <a href="produit-5.html" class="ttl">Ciment CPJ 35 - sac de 50 kg</a>
+                        <a href="{{ url('/produit-5') }}" class="ttl">Ciment CPJ 35 - sac de 50 kg</a>
                         <div class="price">FCFA 5 400–5 800</div>
                         <div class="meta mb-2">MOQ : 50 pièce(s) · 725 vendus</div>
-                        <a class="sup" href="boutique-v3.html">
+                        <a class="sup" href="{{ url('/boutique-v3') }}">
                             <i class="bi bi-shop"></i> BâtiPlus Porto-Novo
                         </a>
                         <div class="meta mb-3">
@@ -530,10 +379,10 @@
                         </div>
 
                         <div class="mt-auto d-grid gap-2">
-                            <a class="btn btn-out-or btn-sm" href="panier.html">
+                            <a class="btn btn-out-or btn-sm" href="{{ route('panier') }}">
                                 <i class="bi bi-cart-plus"></i> Ajouter au panier
                             </a>
-                            <a class="btn btn-mint btn-sm" href="chat-v3.html">
+                            <a class="btn btn-mint btn-sm" href="{{ url('/chat-v3') }}">
                                 <i class="bi bi-chat-dots"></i> Discuter avec le vendeur
                             </a>
                         </div>
@@ -543,15 +392,15 @@
 
             <div class="col-6 col-md-4 col-lg-3">
                 <div class="card-p d-flex flex-column">
-                    <a href="produit-6.html">
+                    <a href="{{ url('/produit-6') }}">
                         <div class="ph" style="background:#F7E6EE">🧵</div>
                     </a>
 
                     <div class="p-3 d-flex flex-column flex-grow-1">
-                        <a href="produit-6.html" class="ttl">Pagne Wax 6 yards - motif Cauris</a>
+                        <a href="{{ url('/produit-6') }}" class="ttl">Pagne Wax 6 yards - motif Cauris</a>
                         <div class="price">FCFA 11 000–14 000</div>
                         <div class="meta mb-2">MOQ : 3 pièce(s) · 862 vendus</div>
-                        <a class="sup" href="boutique-v4.html">
+                        <a class="sup" href="{{ url('/boutique-v4') }}">
                             <i class="bi bi-shop"></i> Wax d'Ouidah
                         </a>
                         <div class="meta mb-3">
@@ -559,10 +408,10 @@
                         </div>
 
                         <div class="mt-auto d-grid gap-2">
-                            <a class="btn btn-out-or btn-sm" href="panier.html">
+                            <a class="btn btn-out-or btn-sm" href="{{ route('panier') }}">
                                 <i class="bi bi-cart-plus"></i> Ajouter au panier
                             </a>
-                            <a class="btn btn-mint btn-sm" href="chat-v4.html">
+                            <a class="btn btn-mint btn-sm" href="{{ url('/chat-v4') }}">
                                 <i class="bi bi-chat-dots"></i> Discuter avec le vendeur
                             </a>
                         </div>
@@ -572,15 +421,15 @@
 
             <div class="col-6 col-md-4 col-lg-3">
                 <div class="card-p d-flex flex-column">
-                    <a href="produit-7.html">
+                    <a href="{{ url('/produit-7') }}">
                         <div class="ph" style="background:#E7E9F7">📱</div>
                     </a>
 
                     <div class="p-3 d-flex flex-column flex-grow-1">
-                        <a href="produit-7.html" class="ttl">Smartphone 6,5" 128 Go Dual SIM</a>
+                        <a href="{{ url('/produit-7') }}" class="ttl">Smartphone 6,5" 128 Go Dual SIM</a>
                         <div class="price">FCFA 80 000–89 000</div>
                         <div class="meta mb-2">MOQ : 1 pièce(s) · 999 vendus</div>
-                        <a class="sup" href="boutique-v2.html">
+                        <a class="sup" href="{{ url('/boutique-v2') }}">
                             <i class="bi bi-shop"></i> Maison Calavi Électro
                         </a>
                         <div class="meta mb-3">
@@ -588,10 +437,10 @@
                         </div>
 
                         <div class="mt-auto d-grid gap-2">
-                            <a class="btn btn-out-or btn-sm" href="panier.html">
+                            <a class="btn btn-out-or btn-sm" href="{{ route('panier') }}">
                                 <i class="bi bi-cart-plus"></i> Ajouter au panier
                             </a>
-                            <a class="btn btn-mint btn-sm" href="chat-v2.html">
+                            <a class="btn btn-mint btn-sm" href="{{ url('/chat-v2') }}">
                                 <i class="bi bi-chat-dots"></i> Discuter avec le vendeur
                             </a>
                         </div>
@@ -601,15 +450,15 @@
 
             <div class="col-6 col-md-4 col-lg-3">
                 <div class="card-p d-flex flex-column">
-                    <a href="produit-8.html">
+                    <a href="{{ url('/produit-8') }}">
                         <div class="ph" style="background:#F4F0D6">🌾</div>
                     </a>
 
                     <div class="p-3 d-flex flex-column flex-grow-1">
-                        <a href="produit-8.html" class="ttl">Gari blanc de Bohicon - sac 25 kg</a>
+                        <a href="{{ url('/produit-8') }}" class="ttl">Gari blanc de Bohicon - sac 25 kg</a>
                         <div class="price">FCFA 11 000–12 500</div>
                         <div class="meta mb-2">MOQ : 10 pièce(s) · 1136 vendus</div>
-                        <a class="sup" href="boutique-v4.html">
+                        <a class="sup" href="{{ url('/boutique-v4') }}">
                             <i class="bi bi-shop"></i> Wax d'Ouidah
                         </a>
                         <div class="meta mb-3">
@@ -617,10 +466,10 @@
                         </div>
 
                         <div class="mt-auto d-grid gap-2">
-                            <a class="btn btn-out-or btn-sm" href="panier.html">
+                            <a class="btn btn-out-or btn-sm" href="{{ route('panier') }}">
                                 <i class="bi bi-cart-plus"></i> Ajouter au panier
                             </a>
-                            <a class="btn btn-mint btn-sm" href="chat-v4.html">
+                            <a class="btn btn-mint btn-sm" href="{{ url('/chat-v4') }}">
                                 <i class="bi bi-chat-dots"></i> Discuter avec le vendeur
                             </a>
                         </div>
@@ -628,19 +477,19 @@
                 </div>
             </div>
 
-            <!-- Les produits 9 à 50 conservent exactement la même structure que dans ton code d'origine. -->
+            <!-- Les produits 9 à 49 pourront être ajoutés ici. -->
 
             <div class="col-6 col-md-4 col-lg-3">
                 <div class="card-p d-flex flex-column">
-                    <a href="produit-50.html">
+                    <a href="{{ url('/produit-50') }}">
                         <div class="ph" style="background:#F4F0D6">🥥</div>
                     </a>
 
                     <div class="p-3 d-flex flex-column flex-grow-1">
-                        <a href="produit-50.html" class="ttl">Huile de palme qualité premium</a>
+                        <a href="{{ url('/produit-50') }}" class="ttl">Huile de palme qualité premium</a>
                         <div class="price">FCFA 12 000–14 000</div>
                         <div class="meta mb-2">MOQ : 10 pièce(s) · 6890 vendus</div>
-                        <a class="sup" href="boutique-v6.html">
+                        <a class="sup" href="{{ url('/boutique-v6') }}">
                             <i class="bi bi-shop"></i> Grossiste Bohicon Agro
                         </a>
                         <div class="meta mb-3">
@@ -648,10 +497,10 @@
                         </div>
 
                         <div class="mt-auto d-grid gap-2">
-                            <a class="btn btn-out-or btn-sm" href="panier.html">
+                            <a class="btn btn-out-or btn-sm" href="{{ route('panier') }}">
                                 <i class="bi bi-cart-plus"></i> Ajouter au panier
                             </a>
-                            <a class="btn btn-mint btn-sm" href="chat-v6.html">
+                            <a class="btn btn-mint btn-sm" href="{{ url('/chat-v6') }}">
                                 <i class="bi bi-chat-dots"></i> Discuter avec le vendeur
                             </a>
                         </div>
@@ -661,14 +510,14 @@
         </div>
 
         <div class="text-center mt-4">
-            <a href="catalogue.html" class="btn btn-or btn-lg px-5">
+            <a href="{{ route('catalogue') }}" class="btn btn-or btn-lg px-5">
                 Voir tout le catalogue
             </a>
         </div>
 
         <div class="d-flex justify-content-between align-items-center">
             <h3 class="sec">Boutiques vérifiées</h3>
-            <a href="boutiques.html" class="btn btn-out-or">Voir toutes les boutiques</a>
+            <a href="{{ route('boutiques') }}" class="btn btn-out-or">Voir toutes les boutiques</a>
         </div>
 
         <div class="row g-3">
@@ -694,7 +543,7 @@
                         <span class="st flex-fill py-2" style="background:#E2F3EA;font-size:1.8rem">📷</span>
                     </div>
 
-                    <a class="btn btn-or w-100" href="boutique-v1.html">
+                    <a class="btn btn-or w-100" href="{{ url('/boutique-v1') }}">
                         <i class="bi bi-shop"></i> Visiter la boutique
                     </a>
                 </div>
@@ -722,7 +571,7 @@
                         <span class="st flex-fill py-2" style="background:#E7E9F7;font-size:1.8rem">📱</span>
                     </div>
 
-                    <a class="btn btn-or w-100" href="boutique-v2.html">
+                    <a class="btn btn-or w-100" href="{{ url('/boutique-v2') }}">
                         <i class="bi bi-shop"></i> Visiter la boutique
                     </a>
                 </div>
@@ -750,7 +599,7 @@
                         <span class="st flex-fill py-2" style="background:#F3EBDD;font-size:1.8rem">🏠</span>
                     </div>
 
-                    <a class="btn btn-or w-100" href="boutique-v3.html">
+                    <a class="btn btn-or w-100" href="{{ url('/boutique-v3') }}">
                         <i class="bi bi-shop"></i> Visiter la boutique
                     </a>
                 </div>
@@ -766,15 +615,15 @@
             </div>
 
             <div>
-                <a href="index.html">Accueil</a><br>
-                <a href="catalogue.html">Catalogue</a><br>
-                <a href="boutiques.html">Boutiques vérifiées</a><br>
-                <a href="panier.html">Panier</a>
+                <a href="{{ route('accueil') }}">Accueil</a><br>
+                <a href="{{ route('catalogue') }}">Catalogue</a><br>
+                <a href="{{ route('boutiques') }}">Boutiques vérifiées</a><br>
+                <a href="{{ route('panier') }}">Panier</a>
             </div>
 
             <div>
-                <a href="connexion.html">Connexion</a><br>
-                <a href="inscription.html">Inscription gratuite</a>
+                <a href="{{ route('connexion') }}">Connexion</a><br>
+                <a href="{{ route('inscription') }}">Inscription gratuite</a>
             </div>
 
             <div>

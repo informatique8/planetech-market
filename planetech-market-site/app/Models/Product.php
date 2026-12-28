@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Product extends Model
+{
+    protected $fillable = [
+        'nom',
+        'marque',
+        'sku',
+        'categorie',
+        'sous_categorie',
+        'attribut',
+        'description',
+        'attributs',
+        'variantes',
+        'prix_degressifs',
+        'moq',
+        'echantillon_autorise',
+        'prix_echantillon',
+        'images',
+        'video',
+        'statut',
+    ];
+
+    protected $casts = [
+        'attributs' => 'array',
+        'variantes' => 'array',
+        'prix_degressifs' => 'array',
+        'images' => 'array',
+        'echantillon_autorise' => 'boolean',
+    ];
+}
