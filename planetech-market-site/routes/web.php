@@ -37,12 +37,11 @@ Route::get('/chat-v{n}', function ($n) {
 })->where('n', '[1-6]');
 
 // ---------- Catégories : /catalogue-c0 ... /catalogue-c5 ----------
-Route::get('/catalogue-c{c}', [CategoryController::class, 'index'])
-    ->where('c', '[0-5]');
-
-// ---------- Sous-catégories : /catalogue-c0-s0 ... /catalogue-c5-s5 ----------
-Route::get('/catalogue-c{c}-s{s}', [CategoryController::class, 'subcategory'])
-    ->where(['c' => '[0-5]', 's' => '[0-5]']);
+Route::get('/catalogue/{slug}', [CategoryController::class, 'index'])
+    ->name('catalogue.categorie');
+    
+Route::get('/catalogue/{slug}/{sousSlug}', [CategoryController::class, 'subcategory'])
+    ->name('catalogue.sous_categorie');
 
 // ---------- Produits : /produit-1 ... /produit-50 ----------
 Route::get('/produit-{id}', function ($id) {

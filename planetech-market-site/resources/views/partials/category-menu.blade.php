@@ -32,14 +32,14 @@
                     <div class="cp" id="cp{{ $loop->index }}">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h4 class="fw-bold mb-0">{{ $category->name }}</h4>
-                            <a href="{{ url('/catalogue-c' . $loop->index) }}" class="small">
+                            <a href="{{ route('catalogue.categorie', $category->slug) }}" class="small">
                                 Voir toute la catégorie
                             </a>
                         </div>
 
                         <div class="g">
                             @foreach($category->children as $subcategory)
-                                <a href="{{ url('/catalogue-c' . $loop->parent->index . '-s' . $loop->index) }}">
+                                <a href="{{ route('catalogue.sous_categorie', [$category->slug, $subcategory->slug]) }}">
                                     <span>
                                         @if($subcategory->image)
                                             <img
@@ -55,7 +55,7 @@
                                 </a>
                             @endforeach
 
-                            <a href="{{ url('/catalogue-c' . $loop->index) }}">
+                            <a href="{{ route('catalogue.categorie', $category->slug) }}">
                                 <span><i class="bi bi-grid"></i></span>
                                 Voir tout
                             </a>

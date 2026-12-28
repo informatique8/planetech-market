@@ -17,40 +17,39 @@ class CategoryController extends Controller
             ->get();
     }
 
-    public function index($c = null)
-    {
-        $categories = $this->categories();
-        $parent = null;
+    public function index($slug = null)
+{
+    $categories = $this->categories();
+    $parent = null;
 
-        if ($c !== null) {
-            $parent = $categories->get((int) $c);
-            abort_unless($parent, 404);
-        }
-
-        $products = Product::where('statut', 'publie')
-            ->when($parent, fn ($q) => $q->where('categorie', $parent->name))
-            ->latest()
-            ->get();
-
-        return view('catalogue', compact('categories', 'products'));
-    }
-
-    public function subcategory($c, $s)
-    {
-        $parent = $this->categories()->get((int) $c);
+    if ($slug) {
+        $parent = $categories->firstWhere('slug', $slug);
         abort_unless($parent, 404);
-
-        $subcategory = $parent->children->get((int) $s);
-        abort_unless($subcategory, 404);
-
-        $products = Product::where('statut', 'publie')
-            ->where('categorie', $parent->name)
-            ->where('sous_categorie', $subcategory->name)
-            ->latest()
-            ->get();
-
-        $categories = $this->categories();
-        
-        return view('catalogue', compact('categories', 'parent', 'subcategory', 'products'));
     }
+
+    $products = Product::where('statut', 'publie')
+        ->when($parent, fn ($q) => $q->where('categorie', $parent->name))
+        ->latest()
+        ->get();
+
+    return view('catalogue', compact('categories', 'products', 'parent'));
+}
+
+public function subcategory($slug, $sousSlug)
+{
+    $categories = $this->categories();
+    $parent = $categories->firstWhere('slug', $slug);
+    abort_unless($parent, 404);
+
+    $subcategory = $parent->children->firstWhere('slug', $sousSlug);
+    abort_unless($subcategory, 404);
+
+    $products = Product::where('statut', 'publie')
+        ->where('categorie', $parent->name)
+        ->where('sous_categorie', $subcategory->name)
+        ->latest()
+        ->get();
+
+    return view('catalogue', compact('categories', 'products', 'parent', 'subcategory'));
+}
 }
