@@ -1,4 +1,4 @@
-
+```blade
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -42,17 +42,17 @@
         <div>
             <h2 class="fw-bold mb-4">Se connecter</h2>
 
-            <a class="sb" href="index.html">
+            <a class="sb" href="{{ route('social.redirect', 'google') }}">
                 <i class="bi bi-google text-danger"></i>
                 Continuer avec Google
             </a>
 
-            <a class="sb" href="index.html">
+            <a class="sb" href="{{ route('social.redirect', 'facebook') }}">
                 <i class="bi bi-facebook text-primary"></i>
                 Continuer avec Facebook
             </a>
 
-            <a class="sb" href="index.html">
+            <a class="sb" href="#" onclick="return false;">
                 <i class="bi bi-phone text-success"></i>
                 Continuer avec MTN MoMo
             </a>
@@ -79,6 +79,10 @@
                 </div>
 
                 @error('email')
+                    <div class="text-danger small mb-2">{{ $message }}</div>
+                @enderror
+
+                @error('social')
                     <div class="text-danger small mb-2">{{ $message }}</div>
                 @enderror
 
@@ -125,3 +129,4 @@
     </main>
 </body>
 </html>
+```

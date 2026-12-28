@@ -1,4 +1,4 @@
-
+```blade
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -46,17 +46,17 @@
                 Rejoignez Planetech Market gratuitement.
             </p>
 
-            <a class="sb" href="index.html">
+            <a class="sb" href="{{ route('social.redirect', 'google') }}">
                 <i class="bi bi-google text-danger"></i>
                 Continuer avec Google
             </a>
 
-            <a class="sb" href="index.html">
+            <a class="sb" href="{{ route('social.redirect', 'facebook') }}">
                 <i class="bi bi-facebook text-primary"></i>
                 Continuer avec Facebook
             </a>
 
-            <a class="sb" href="index.html">
+            <a class="sb" href="#" onclick="return false;">
                 <i class="bi bi-phone text-success"></i>
                 Continuer avec MTN MoMo
             </a>
@@ -169,3 +169,4 @@
 
 </body>
 </html>
+```

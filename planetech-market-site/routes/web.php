@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\View;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\SocialAuthController;
 
 // ---------- Pages simples ----------
 Route::view('/', 'index')->name('accueil');
@@ -13,7 +14,12 @@ Route::view('/connexion', 'connexion')->name('connexion');
 Route::post('/connexion', [LoginController::class, 'login'])
     ->name('connexion.login');
 Route::post('/inscription', [RegisterController::class, 'register'])
-    ->name('inscription.register');    
+    ->name('inscription.register');  
+    Route::get('/auth/{provider}/redirect', [SocialAuthController::class, 'redirect'])
+    ->name('social.redirect');
+
+Route::get('/auth/{provider}/callback', [SocialAuthController::class, 'callback'])
+    ->name('social.callback');  
     Route::post('/deconnexion', [LoginController::class, 'logout'])
     ->name('deconnexion');
 Route::view('/inscription', 'inscription')->name('inscription');
@@ -39,7 +45,7 @@ Route::get('/chat-v{n}', function ($n) {
 // ---------- Catégories : /catalogue-c0 ... /catalogue-c5 ----------
 Route::get('/catalogue/{slug}', [CategoryController::class, 'index'])
     ->name('catalogue.categorie');
-    
+
 Route::get('/catalogue/{slug}/{sousSlug}', [CategoryController::class, 'subcategory'])
     ->name('catalogue.sous_categorie');
 
