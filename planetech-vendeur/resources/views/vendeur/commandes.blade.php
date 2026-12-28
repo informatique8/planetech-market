@@ -13,7 +13,7 @@
 </head>
 <body>
     <div class="shell">
-        
+
         @include('partials.sidebar')
 
         <div class="main">
@@ -144,5 +144,39 @@
             </div>
         </div>
     </div>
+
+    <script>
+    const statuts = {
+        'Toutes': '',
+        'En attente': 'En attente',
+        'Payées': 'Payée',
+        'En préparation': 'En préparation',
+        'Expédiées': 'Expédiée',
+        'Livrées': 'Livrée'
+    };
+
+    const boutons = document.querySelectorAll('.content .flex-wrap.mb-3 .btn');
+    const lignes = document.querySelectorAll('.tbl tbody tr');
+
+    boutons.forEach(bouton => {
+        bouton.style.cursor = 'pointer';
+
+        bouton.addEventListener('click', () => {
+            const choix = statuts[bouton.textContent.trim()];
+
+            // Affiche uniquement les commandes du statut choisi
+            lignes.forEach(ligne => {
+                const statut = ligne.querySelector('.pill').textContent.trim();
+                ligne.hidden = choix !== '' && statut !== choix;
+            });
+
+            // Met en vert le bouton actif
+            boutons.forEach(b => {
+                b.classList.toggle('btn-g', b === bouton);
+                b.classList.toggle('btn-o', b !== bouton);
+            });
+        });
+    });
+</script>
 </body>
 </html>

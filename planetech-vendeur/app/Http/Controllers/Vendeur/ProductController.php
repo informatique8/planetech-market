@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
@@ -62,7 +63,7 @@ private function nomsAttributs(?array $attributs): array
             'sku' => 'required|string|max:100|unique:products,sku',
             'categorie' => ['required', Rule::in(array_keys($arbre))],
             'sous_categorie' => [Rule::requiredIf(count($sousCategories) > 0), 'nullable', Rule::in(array_keys($sousCategories))],
-            'attribut' => [Rule::requiredIf(count($attributs) > 0), 'nullable', Rule::in($attributs)],
+            'attribut' => ['nullable', Rule::in($attributs)],
             'description' => 'nullable|string',
             'moq' => 'required|integer|min:1',
             'echantillon_autorise' => 'nullable|boolean',
@@ -125,4 +126,67 @@ private function nomsAttributs(?array $attributs): array
             ->route('vendeur.catalogue')
             ->with('success', 'Produit enregistré avec succès.');
     }
+
+    public function edit(Request $request, Product $product)
+{
+    // Remplit le formulaire avec les données du produit
+    if (! $request->session()->hasOldInput()) {
+        $request->session()->now('_old_input', $product->only([
+            'nom', 'marque', 'sku', 'categorie', 'sous_categorie', 'attribut',
+            'description', 'moq', 'echantillon_autorise', 'prix_echantillon',
+            'variantes', 'prix_degressifs',
+        ]));
+    }
+
+    return $this->create()->with('product', $product);
+}
+
+public function update(Request $request, Product $product)
+{
+    $data = $request->validate([
+        'nom' => 'required|string|max:255',
+        'marque' => 'nullable|string|max:255',
+        'sku' => 'required|string|max:100|unique:products,sku,' . $product->id,
+        'categorie' => 'required|string|max:255',
+        'sous_categorie' => 'nullable|string|max:255',
+        'attribut' => 'nullable|string|max:255',
+        'description' => 'nullable|string',
+        'moq' => 'required|integer|min:1',
+        'prix_echantillon' => 'nullable|integer|min:0',
+        'images' => 'nullable|array',
+        'images.*' => 'image|max:5120',
+        'video' => 'nullable|file|mimetypes:video/mp4,video/quicktime,video/webm|max:51200',
+        'variantes' => 'required|array|min:1',
+        'variantes.*.nom' => 'required|string|max:100',
+        'variantes.*.supplement' => 'nullable|integer|min:0',
+        'variantes.*.stock' => 'required|integer|min:0',
+        'prix_degressifs' => 'required|array|min:1',
+        'prix_degressifs.*.min' => 'required|integer|min:1',
+        'prix_degressifs.*.max' => 'nullable|integer|min:1',
+        'prix_degressifs.*.prix' => 'required|integer|min:0',
+    ]);
+
+    // Les fichiers ne sont remplacés que si de nouveaux sont envoyés
+    if ($request->hasFile('images')) {
+        Storage::disk('public')->delete($product->images ?? []);
+        $data['images'] = collect($request->file('images'))
+            ->map(fn ($image) => $image->store('produits', 'public'))->all();
+    }
+
+    if ($request->hasFile('video')) {
+        if ($product->video) {
+            Storage::disk('public')->delete($product->video);
+        }
+        $data['video'] = $request->file('video')->store('produits/videos', 'public');
+    }
+
+    $data['variantes'] = array_values($data['variantes']);
+    $data['prix_degressifs'] = array_values($data['prix_degressifs']);
+    $data['echantillon_autorise'] = $request->boolean('echantillon_autorise');
+    $data['statut'] = $request->input('action') === 'brouillon' ? 'brouillon' : 'moderation';
+
+    $product->update($data);
+
+    return redirect()->route('vendeur.catalogue')->with('success', 'Produit modifié avec succès.');
+}
 }

@@ -120,8 +120,10 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('vendeur.produits.store') }}" enctype="multipart/form-data">
-                @csrf
+            <form method="POST" enctype="multipart/form-data"
+            action="{{ isset($product) ? route('vendeur.produits.update', $product) : route('vendeur.produits.store') }}">
+            @csrf
+            @isset($product) @method('PUT') @endisset
 
                 <div class="row g-3">
 
@@ -320,7 +322,7 @@
                                 <h6><i class="bi bi-images"></i> Médias</h6>
 
                                 <label class="form-label">Images HD <span class="text-danger">*</span></label>
-                                <input type="file" name="images[]" class="form-control" multiple accept="image/*" required>
+                                <input type="file" name="images[]" class="form-control" multiple accept="image/*" @required(! isset($product))>
                                 <small class="text-muted d-block mt-1">Au moins 1 image · 5 Mo max chacune</small>
                                 @error('images') <small class="text-danger d-block">{{ $message }}</small> @enderror
                                 @error('images.*') <small class="text-danger d-block">{{ $message }}</small> @enderror

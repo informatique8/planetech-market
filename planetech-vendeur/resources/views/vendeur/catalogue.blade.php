@@ -143,7 +143,7 @@
                                         @endif
                                     </td>
                                     <td><span class="pill {{ $classe }}">{{ $libelle }}</span></td>
-                                    <td><a class="btn btn-sm btn-o" href="{{ route('vendeur.produit-edit') }}">Modifier</a></td>
+                                    <td><a class="btn btn-sm btn-o" href="{{ route('vendeur.produits.edit', $product) }}">Modifier</a></td>
                                 </tr>
 
                             @empty
@@ -166,6 +166,40 @@
     </div>
 
 </div>
-</body>
+<script>
+    const boutons = document.querySelectorAll('.content .flex-wrap.mb-3 .btn');
+    const lignes = document.querySelectorAll('.tbl tbody tr');
+    const statuts = { 'Publiés': 'Publié', 'En modération': 'En modération', 'Refusés': 'Refusé' };
 
+    boutons.forEach(bouton => {
+        bouton.style.cursor = 'pointer';
+
+        bouton.addEventListener('click', () => {
+            // "Publiés (3)" devient "Publiés"
+            const nom = bouton.textContent.split('(')[0].trim();
+
+            lignes.forEach(ligne => {
+                const pastille = ligne.querySelector('.pill');
+                if (!pastille) return; // ligne "Aucun produit"
+
+                let visible = true;
+
+                if (nom === 'Ruptures') {
+                    visible = ligne.cells[4].textContent.trim() === '0 en stock';
+                } else if (nom !== 'Tous') {
+                    visible = pastille.textContent.trim() === statuts[nom];
+                }
+
+                ligne.hidden = !visible;
+            });
+
+            // Met en vert le bouton actif
+            boutons.forEach(b => {
+                b.classList.toggle('btn-g', b === bouton);
+                b.classList.toggle('btn-o', b !== bouton);
+            });
+        });
+    });
+</script>
+</body>
 </html>
