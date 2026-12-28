@@ -32,8 +32,8 @@
     <div class="content">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
-          <h3 class="fw-bold mb-0">Sous-catégories &amp; attributs</h3>
-          <small class="text-muted">Niv. 1 obligatoire · Niv. 2, 3 et 4 optionnels · Photo obligatoire</small>
+          <h3 class="fw-bold mb-0">Catégories &amp; attributs</h3>
+          <small class="text-muted"></small>
         </div>
         <a href="{{ route('admin.categories') }}" class="btn btn-sm btn-outline-secondary">
           Gérer les catégories générales
@@ -211,36 +211,7 @@
                 >
                 <datalist id="lvl1List"></datalist>
 
-                <label class="form-label">Niveau 2 <small class="text-muted">(optionnel)</small></label>
-                <input
-                  type="text"
-                  name="level_2"
-                  list="lvl2List"
-                  class="form-control mb-2"
-                  placeholder="Ex. Caméras solaires"
-                  value="{{ old('level_2') }}"
-                >
-                <datalist id="lvl2List"></datalist>
-
-                <label class="form-label">Niveau 3 <small class="text-muted">(optionnel)</small></label>
-                <input
-                  type="text"
-                  name="level_3"
-                  list="lvl3List"
-                  class="form-control mb-2"
-                  placeholder="Ex. Caméras solaires 4G"
-                  value="{{ old('level_3') }}"
-                >
-                <datalist id="lvl3List"></datalist>
-
-                <label class="form-label">Niveau 4 <small class="text-muted">(optionnel)</small></label>
-                <input
-                  type="text"
-                  name="level_4"
-                  class="form-control mb-2"
-                  placeholder="Ex. Kit double objectif"
-                  value="{{ old('level_4') }}"
-                >
+                
 
                 <label class="form-label">
                   Photo illustrative <span class="text-danger">*</span>
@@ -264,29 +235,7 @@
                   >
                 </div>
 
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                  <label class="form-label mb-0">
-                    Attributs visuels <small class="text-muted">(photo obligatoire si ajouté)</small>
-                  </label>
-                  <button type="button" id="addAttrRow" class="btn btn-sm btn-outline-success py-0 px-2">+ Attribut</button>
-                </div>
-                <div id="attrRows" class="mb-3">
-                  <div class="border rounded p-2 mb-2 bg-light-subtle">
-                    <input
-                      type="text"
-                      name="attr_names[]"
-                      class="form-control form-control-sm mb-1 attr-name-input"
-                      placeholder="Ex. Caméra solaire 4G ou Short"
-                    >
-                    <input
-                      type="file"
-                      name="attr_images[]"
-                      accept="image/jpeg,image/png,image/webp"
-                      class="form-control form-control-sm attr-file-input"
-                    >
-                  </div>
-                </div>
-
+               
                 <button class="btn btn-g w-100">Enregistrer la hiérarchie</button>
               </form>
             @endif

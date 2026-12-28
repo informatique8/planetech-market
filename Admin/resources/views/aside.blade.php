@@ -25,7 +25,7 @@
     <i class="bi bi-diagram-3"></i><span>Catégories générales</span>
   </a>
   <a class="n {{ request()->routeIs('admin.sous_categories*') ? 'on' : '' }}" href="{{ route('admin.sous_categories') }}">
-    <i class="bi bi-diagram-3"></i><span>Sous-catégories &amp; attributs</span>
+    <i class="bi bi-diagram-3"></i><span>Catégories &amp; attributs</span>
   </a>
 
   <h6>Finance</h6>
