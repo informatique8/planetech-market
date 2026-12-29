@@ -13,35 +13,12 @@
 </head>
 <body>
     <div class="shell">
-        
+
         @include('partials.sidebar')
 
         <div class="main">
-            <div class="top">
-                <form action="{{ route('vendeur.commandes') }}">
-                    <input class="form-control" placeholder="Rechercher commande, produit, acheteur…">
-                </form>
-
-                <span class="ms-auto d-flex align-items-center gap-3">
-                    <span class="d-none d-md-block">
-                        <span class="pill p-ok">Boutique visible</span>
-                        <span class="pill p-w">Or · Confiance</span>
-                    </span>
-
-                    <a href="{{ route('vendeur.devis') }}" class="position-relative text-dark fs-5">
-                        <i class="bi bi-bell"></i>
-                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">3</span>
-                    </a>
-
-                    <span class="d-flex align-items-center gap-2">
-                        <span class="av">☀️</span>
-                        <span class="lh-1">
-                            <b>SolarTech Cotonou</b><br>
-                            <small class="text-muted">Cadjèhoun, Cotonou</small>
-                        </span>
-                    </span>
-                </span>
-            </div>
+            
+            @include('partials.topbar')
 
             <div class="content">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">

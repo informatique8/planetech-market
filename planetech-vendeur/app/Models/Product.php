@@ -47,4 +47,11 @@ class Product extends Model
             ? null
             : collect($this->variantes)->sum('stock'));
     }
+
+    protected static function booted(): void
+{
+    static::creating(function ($produit) {
+        $produit->user_id ??= auth()->id();
+    });
+}
 }

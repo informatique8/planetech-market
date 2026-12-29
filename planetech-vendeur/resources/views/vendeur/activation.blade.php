@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -16,213 +15,176 @@
 
 <body>
 
+@php
+    $etape = $boutique->etape();
+    $pill = [
+        'brouillon'  => 'Dossier à envoyer',
+        'en_attente' => 'En attente de contrôle',
+        'rejete'     => 'Dossier rejeté',
+        'valide'     => 'Dossier validé',
+        'actif'      => 'Boutique active',
+    ][$boutique->statut];
+@endphp
+
     <div class="shell">
 
         @include('partials.sidebar')
 
         <div class="main">
 
-            <div class="top">
-
-                <form action="{{ route('vendeur.commandes') }}">
-                    <input class="form-control" placeholder="Rechercher commande, produit, acheteur…">
-                </form>
-
-                <span class="ms-auto d-flex align-items-center gap-3">
-
-                    <span class="d-none d-md-block">
-                        <span class="pill p-w">Boutique invisible</span>
-                    </span>
-
-                    <a href="{{ route('vendeur.devis') }}" class="position-relative text-dark fs-5">
-                        <i class="bi bi-bell"></i>
-                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                            3
-                        </span>
-                    </a>
-
-                    <span class="d-flex align-items-center gap-2">
-
-                        <span class="av">☀️</span>
-
-                        <span class="lh-1">
-                            <b>SolarTech Cotonou</b>
-                            <br>
-                            <small class="text-muted">Cadjèhoun, Cotonou</small>
-                        </span>
-
-                    </span>
-
-                </span>
-
-            </div>
+            @include('partials.topbar')
 
             <div class="content">
 
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                <div class="mb-4">
+                    <h3 class="fw-bold mb-0">Activation du compte</h3>
+                    <small class="text-muted">Inscription gratuite · boutique visible après validation et paiement</small>
+                </div>
 
-                    <div>
-                        <h3 class="fw-bold mb-0">Activation du compte</h3>
-                        <small class="text-muted">Inscription gratuite · boutique visible après validation et paiement</small>
+                @if (session('succes'))
+                    <div class="alert alert-success">{{ session('succes') }}</div>
+                @endif
+
+                @if (session('erreur'))
+                    <div class="alert alert-danger">{{ session('erreur') }}</div>
+                @endif
+
+                @if ($errors->any())
+                    <div class="alert alert-danger">
+                        <ul class="mb-0">
+                            @foreach ($errors->all() as $erreur)
+                                <li>{{ $erreur }}</li>
+                            @endforeach
+                        </ul>
                     </div>
+                @endif
 
-                    <div class="d-flex gap-2"></div>
-
-                </div>
-
-                <div class="ban mb-3">
-                    <b>
-                        <i class="bi bi-eye-slash"></i>
-                        Votre boutique n'est pas visible par les acheteurs.
-                    </b>
-                    Les outils de gestion restent bloqués tant que le dossier n'est pas validé et les frais d'activation réglés.
-                </div>
+                @if ($boutique->statut !== 'actif')
+                    <div class="ban mb-3">
+                        <b><i class="bi bi-eye-slash"></i> Votre boutique n'est pas visible par les acheteurs.</b>
+                        Les outils de gestion restent bloqués tant que le dossier n'est pas validé et les frais d'activation réglés.
+                    </div>
+                @endif
 
                 <div class="ca mb-3">
-
                     <div class="row g-3">
-
-                        <div class="col-6 col-lg-3">
-                            <div class="stp done">
-                                <span class="nb">✔</span>
-                                <span>Compte créé</span>
+                        @foreach (['Compte créé', 'Dossier légal', 'Validation Planetech + e-mail', 'Paiement 2 000 F'] as $libelle)
+                            <div class="col-6 col-lg-3">
+                                <div class="stp {{ $loop->iteration < $etape ? 'done' : ($loop->iteration === $etape ? 'cur' : '') }}">
+                                    <span class="nb">{{ $loop->iteration < $etape ? '✔' : $loop->iteration }}</span>
+                                    <span>{{ $libelle }}</span>
+                                </div>
                             </div>
-                        </div>
-
-                        <div class="col-6 col-lg-3">
-                            <div class="stp cur">
-                                <span class="nb">2</span>
-                                <span>Dossier légal</span>
-                            </div>
-                        </div>
-
-                        <div class="col-6 col-lg-3">
-                            <div class="stp ">
-                                <span class="nb">3</span>
-                                <span>Validation Planetech + e-mail</span>
-                            </div>
-                        </div>
-
-                        <div class="col-6 col-lg-3">
-                            <div class="stp ">
-                                <span class="nb">4</span>
-                                <span>Paiement 2 000 F</span>
-                            </div>
-                        </div>
-
+                        @endforeach
                     </div>
-
                 </div>
 
-                <details class="acc" open>
+                <details class="acc" @if ($etape === 2) open @endif>
 
                     <summary>2. Déposer mon dossier légal</summary>
 
-                    <form class="mt-3" action="#validation">
+                    @if ($boutique->statut === 'rejete')
+                        <div class="alert alert-warning mt-3 mb-0">Motif du rejet : {{ $boutique->motif_rejet }}</div>
+                    @endif
 
-                        <div class="row">
+                    <form class="mt-3" method="POST" action="{{ route('vendeur.activation.store') }}" enctype="multipart/form-data">
+                        @csrf
 
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Nom du responsable</label>
-                                <input type="text" class="form-control" value="Jean AGBODJI" placeholder="Jean AGBODJI">
+                        <fieldset @disabled(! $boutique->modifiable())>
+
+                            <div class="row">
+
+                                @foreach ([
+                                    'responsable' => 'Nom du responsable',
+                                    'nom'         => 'Nom de la boutique',
+                                    'rccm'        => 'N° RCCM',
+                                    'ifu'         => 'N° IFU',
+                                ] as $champ => $label)
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="{{ $champ }}">{{ $label }}</label>
+                                        <input type="text" id="{{ $champ }}" name="{{ $champ }}"
+                                            value="{{ old($champ, $boutique->$champ ?? ($champ === 'responsable' ? auth()->user()->name : '')) }}"
+                                            class="form-control @error($champ) is-invalid @enderror" required>
+                                    </div>
+                                @endforeach
+
+                                @foreach ([
+                                    'fichier_rccm'     => 'Registre de commerce (RCCM)',
+                                    'fichier_identite' => "Pièce d'identité",
+                                    'fichier_ifu'      => 'Attestation IFU',
+                                ] as $champ => $label)
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label" for="{{ $champ }}">{{ $label }}</label>
+                                        <input type="file" id="{{ $champ }}" name="{{ $champ }}" accept=".pdf,.jpg,.jpeg,.png"
+                                            class="form-control @error($champ) is-invalid @enderror" @required(! $boutique->$champ)>
+                                        <small class="text-muted">
+                                            {{ $boutique->$champ ? 'Fichier déjà envoyé' : 'PDF ou image, 2 Mo max' }}
+                                        </small>
+                                    </div>
+                                @endforeach
+
+                                @foreach ([
+                                    'commune' => 'Commune / Quartier',
+                                    'repere'  => 'Repère visuel (obligatoire)',
+                                    'adresse' => 'Adresse entrepôt / boutique',
+                                ] as $champ => $label)
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="{{ $champ }}">{{ $label }}</label>
+                                        <input type="text" id="{{ $champ }}" name="{{ $champ }}"
+                                            value="{{ old($champ, $boutique->$champ) }}"
+                                            class="form-control @error($champ) is-invalid @enderror" required>
+                                    </div>
+                                @endforeach
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="logo">Logo de l'entreprise ou photo</label>
+                                    <input type="file" id="logo" name="logo" accept=".jpg,.jpeg,.png"
+                                        class="form-control @error('logo') is-invalid @enderror" @required(! $boutique->logo)>
+                                    @if ($boutique->logo)
+                                        <img src="{{ asset('storage/' . $boutique->logo) }}" alt="Logo" class="img-thumbnail mt-2" style="max-height:80px">
+                                    @else
+                                        <small class="text-muted">Image JPG ou PNG, 2 Mo max</small>
+                                    @endif
+                                </div>
+
                             </div>
 
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Nom de la boutique</label>
-                                <input type="text" class="form-control" value="SolarTech Cotonou" placeholder="SolarTech Cotonou">
-                            </div>
+                            @if ($boutique->modifiable())
+                                <button class="btn btn-g">Envoyer mon dossier</button>
+                            @endif
 
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">N° RCCM</label>
-                                <input type="text" class="form-control" value="RB/COT/24B0412" placeholder="RB/COT/24B0412">
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">N° IFU</label>
-                                <input type="text" class="form-control" value="3202412345678" placeholder="3202412345678">
-                            </div>
-
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label">Registre de commerce (RCCM)</label>
-                                <input type="file" class="form-control">
-                            </div>
-
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label">Pièce d'identité</label>
-                                <input type="file" class="form-control">
-                            </div>
-
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label">Attestation IFU</label>
-                                <input type="file" class="form-control">
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Commune / Quartier</label>
-                                <input type="text" class="form-control" value="Cotonou · Cadjèhoun" placeholder="Cotonou · Cadjèhoun">
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Repère visuel (obligatoire)</label>
-                                <input type="text" class="form-control" value="Face à la pharmacie Cadjèhoun" placeholder="Face à la pharmacie Cadjèhoun">
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Adresse entrepôt / boutique</label>
-                                <input type="text" class="form-control" value="Rue 12, Cadjèhoun" placeholder="Rue 12, Cadjèhoun">
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Coordonnées GPS</label>
-                                <input type="text" class="form-control" value="6.3703, 2.3912" placeholder="6.3703, 2.3912">
-                            </div>
-
-                        </div>
-
-                        <button class="btn btn-g">Envoyer mon dossier</button>
+                        </fieldset>
 
                     </form>
 
                 </details>
 
-                <details class="acc" id="validation">
+                <details class="acc" @if ($etape === 3) open @endif>
 
                     <summary>3. Validation par Planetech</summary>
 
                     <p class="mt-3 mb-0">
-                        Statut :
-                        <span class="pill p-w">En attente de contrôle</span>
-                        Vous recevrez un e-mail de confirmation dès la validation de votre dossier.
+                        Statut : <span class="pill p-w">{{ $pill }}</span>
+                        @if ($boutique->statut === 'en_attente')
+                            Vous recevrez un e-mail dès la validation de votre dossier.
+                        @endif
                     </p>
 
                 </details>
 
-                <details class="acc">
+                <details class="acc" @if ($etape === 4) open @endif>
 
                     <summary>4. Payer les frais d'activation · 2 000 F</summary>
 
-                    <form action="{{ route('vendeur.dashboard') }}" class="mt-3">
-
-                        <p class="text-muted">Disponible après validation du dossier.</p>
-
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="p" id="p0" checked>
-                            <label class="form-check-label" for="p0">MTN MoMo</label>
-                        </div>
-
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="p" id="p1" >
-                            <label class="form-check-label" for="p1">Moov Money</label>
-                        </div>
-
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="p" id="p2" >
-                            <label class="form-check-label" for="p2">Celtiis Cash</label>
-                        </div>
-
-                        <button class="btn btn-g mt-3">Payer 2 000 F et activer ma boutique</button>
-
-                    </form>
+                    <p class="text-muted mt-3 mb-0">
+                        @if ($boutique->statut === 'actif')
+                            Frais d'activation réglés.
+                        @elseif ($boutique->statut === 'valide')
+                            Dossier validé. Le paiement en ligne sera bientôt disponible.
+                        @else
+                            Disponible après validation du dossier.
+                        @endif
+                    </p>
 
                 </details>
 

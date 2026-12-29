@@ -275,91 +275,63 @@
             <a href="{{ route('boutiques') }}" class="btn btn-out-or">Voir toutes les boutiques</a>
         </div>
 
-        <div class="row g-3">
-            <div class="col-md-6 col-lg-4">
-                <div class="hc">
-                    <div class="d-flex gap-3 align-items-center mb-3">
-                        <span class="avatar" style="width:56px;height:56px;font-size:1.8rem">🏬</span>
-                        <div>
-                            <b>SolarTech Cotonou</b><br>
-                            <span class="vb vb-or">Confiance</span>
-                        </div>
-                    </div>
+        @php
+    $boutiques = \App\Models\Boutique::with(['user', 'produits'])
+        ->where('statut', 'actif')->latest()->take(3)->get();
+    $fonds = ['#E2F3EA', '#E6EEFB', '#F3EBDD'];
+    $fichier = fn ($chemin) => \Illuminate\Support\Str::startsWith($chemin, 'http')
+        ? $chemin
+        : config('app.vendeur_url') . '/storage/' . preg_replace('#^/?(storage/)?#', '', $chemin);
+@endphp
 
-                    <div class="meta mb-1">
-                        <i class="bi bi-geo-alt"></i> Cotonou, Cadjèhoun · BJ
-                    </div>
-                    <div class="meta mb-1">★ 4.8 · 6 ans sur Planetech</div>
-                    <div class="meta mb-3">Solaire, caméras, onduleurs · 6 produits</div>
+<div class="row g-3">
+    @forelse ($boutiques as $b)
+        @php
+            $annees = (int) $b->user?->created_at?->diffInYears(now());
+            $categories = $b->produits->pluck('categorie')->unique()->take(3)->implode(', ');
+            $vignettes = $b->produits->map(function ($p) {
+                $img = collect($p->images ?? [])->first();
+                return is_array($img) ? ($img['path'] ?? $img['url'] ?? null) : $img;
+            })->filter()->take(3);
+        @endphp
 
-                    <div class="d-flex gap-2 mb-3">
-                        <span class="st flex-fill py-2" style="background:#E2F3EA;font-size:1.8rem">📹</span>
-                        <span class="st flex-fill py-2" style="background:#E2F3EA;font-size:1.8rem">🔆</span>
-                        <span class="st flex-fill py-2" style="background:#E2F3EA;font-size:1.8rem">📷</span>
+        <div class="col-md-6 col-lg-4">
+            <div class="hc h-100 d-flex flex-column">
+                <div class="d-flex gap-3 align-items-center mb-3">
+                    <img src="{{ $fichier($b->logo) }}" alt="{{ $b->nom }}" class="rounded-circle"
+                         style="width:56px;height:56px;object-fit:cover">
+                    <div>
+                        <b>{{ $b->nom }}</b><br>
+                        <span class="vb vb-bleu">Vérifié</span>
                     </div>
-
-                    <a class="btn btn-or w-100" href="{{ url('/boutique-v1') }}">
-                        <i class="bi bi-shop"></i> Visiter la boutique
-                    </a>
                 </div>
-            </div>
 
-            <div class="col-md-6 col-lg-4">
-                <div class="hc">
-                    <div class="d-flex gap-3 align-items-center mb-3">
-                        <span class="avatar" style="width:56px;height:56px;font-size:1.8rem">🏬</span>
-                        <div>
-                            <b>Maison Calavi Électro</b><br>
-                            <span class="vb vb-bleu">Vérifié</span>
-                        </div>
-                    </div>
-
-                    <div class="meta mb-1">
-                        <i class="bi bi-geo-alt"></i> Abomey-Calavi, Godomey · BJ
-                    </div>
-                    <div class="meta mb-1">★ 4.5 · 5 ans sur Planetech</div>
-                    <div class="meta mb-3">Électroménager et téléphonie · 12 produits</div>
-
-                    <div class="d-flex gap-2 mb-3">
-                        <span class="st flex-fill py-2" style="background:#E6EEFB;font-size:1.8rem">🧊</span>
-                        <span class="st flex-fill py-2" style="background:#E6EEFB;font-size:1.8rem">🌀</span>
-                        <span class="st flex-fill py-2" style="background:#E7E9F7;font-size:1.8rem">📱</span>
-                    </div>
-
-                    <a class="btn btn-or w-100" href="{{ url('/boutique-v2') }}">
-                        <i class="bi bi-shop"></i> Visiter la boutique
-                    </a>
+                <div class="meta mb-1"><i class="bi bi-geo-alt"></i> {{ $b->commune }} · BJ</div>
+                <div class="meta mb-1">
+                    ★ 4.5 · {{ $annees > 0 ? $annees . ($annees > 1 ? ' ans' : ' an') . ' sur Planetech' : 'Nouveau sur Planetech' }}
                 </div>
-            </div>
-
-            <div class="col-md-6 col-lg-4">
-                <div class="hc">
-                    <div class="d-flex gap-3 align-items-center mb-3">
-                        <span class="avatar" style="width:56px;height:56px;font-size:1.8rem">🏬</span>
-                        <div>
-                            <b>BâtiPlus Porto-Novo</b><br>
-                            <span class="vb vb-bleu">Vérifié</span>
-                        </div>
-                    </div>
-
-                    <div class="meta mb-1">
-                        <i class="bi bi-geo-alt"></i> Porto-Novo, Ouando · BJ
-                    </div>
-                    <div class="meta mb-1">★ 4.2 · 4 ans sur Planetech</div>
-                    <div class="meta mb-3">Ciment, fer à béton, tôles · 9 produits</div>
-
-                    <div class="d-flex gap-2 mb-3">
-                        <span class="st flex-fill py-2" style="background:#F3EBDD;font-size:1.8rem">🧱</span>
-                        <span class="st flex-fill py-2" style="background:#F3EBDD;font-size:1.8rem">🔩</span>
-                        <span class="st flex-fill py-2" style="background:#F3EBDD;font-size:1.8rem">🏠</span>
-                    </div>
-
-                    <a class="btn btn-or w-100" href="{{ url('/boutique-v3') }}">
-                        <i class="bi bi-shop"></i> Visiter la boutique
-                    </a>
+                <div class="meta mb-3">
+                    {{ $categories ? $categories . ' · ' : '' }}{{ $b->produits->count() }} produit(s)
                 </div>
+
+                <div class="d-flex gap-2 mb-3">
+                    @foreach ($vignettes as $img)
+                        <span class="st flex-fill py-2 text-center" style="background:{{ $fonds[$loop->parent->index % 3] }}">
+                            <img src="{{ $fichier($img) }}" alt="" style="width:100%;height:45px;object-fit:contain">
+                        </span>
+                    @endforeach
+                </div>
+
+                <a class="btn btn-or w-100 mt-auto" href="{{ url('/boutique-v1') }}">
+                    <i class="bi bi-shop"></i> Visiter la boutique
+                </a>
             </div>
         </div>
+    @empty
+        <p class="text-muted">Aucune boutique vérifiée pour le moment.</p>
+    @endforelse
+</div>
+
     </main>
 
     <footer class="mt-5 py-4">
