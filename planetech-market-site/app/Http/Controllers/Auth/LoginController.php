@@ -13,13 +13,22 @@ class LoginController extends Controller
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
-            'password' => ['required'],
+            'password' => ['required', 'string'],
         ]);
+
+        $credentials['email'] = mb_strtolower(trim($credentials['email']));
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
-            return redirect()->intended('/');
+            $user = $request->user();
+            $vendeurUrl = rtrim((string) config('services.vendeur.url', 'http://127.0.0.1:8012'), '/');
+
+            if (optional($user?->shop)->is_active) {
+                return redirect()->away($vendeurUrl . '/vendeur/dashboard');
+            }
+
+            return redirect()->away($vendeurUrl . '/vendeur/activation');
         }
 
         throw ValidationException::withMessages([

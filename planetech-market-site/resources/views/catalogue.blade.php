@@ -1,110 +1,259 @@
+@php
+    $pageTitle = $currentCategory?->name ?? 'Catalogue général';
+    $activeSlug = $currentCategory?->slug ?? request('categorie');
+
+    $cleanCategories = collect($categories ?? [])
+        ->filter(fn ($cat) => filled($cat->name) && mb_strlen(trim($cat->name)) > 2)
+        ->unique(fn ($cat) => \Illuminate\Support\Str::lower(trim($cat->slug ?: $cat->name)))
+        ->values();
+@endphp
+
 <!DOCTYPE html>
 <html lang="fr">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>Catalogue general. Électro · Planetech Market</title>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
-        <link href="assets/css/style.css" rel="stylesheet">
-    </head>
-    <body>
-        <div class="promo">
-            Prêts pour 2027 : jusqu'à -20 % sur plus de 5 000 produits
-            <a href="catalogue.html">Profiter</a>
-        </div>
-
-        @include('partials.header')
-        
-        @include('partials.category-menu')
-    
-<main class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
-        <div>
-            <h3 class="fw-bold mb-1">Catalogue général</h3>
-            <p class="text-muted mb-0">Découvrez nos produits disponibles.</p>
-        </div>
-        <span class="badge bg-light text-dark">
-            {{ $products->count() }} produit(s)
-        </span>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ $pageTitle }} · Planetech Market</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
+    <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
+    <style>
+        .cat-bar {
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+            min-width: 0;
+        }
+        .cat-strip {
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow-x: auto;
+            white-space: nowrap;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding: .25rem 0;
+            -webkit-overflow-scrolling: touch;
+        }
+        .cat-strip::-webkit-scrollbar {
+            display: none;
+        }
+        .cat-strip .btn {
+            flex: 0 0 auto;
+        }
+        .cat-nav-btn {
+            flex: 0 0 auto;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="promo">
+        Prêts pour 2027 : jusqu'à -20 % sur plus de 5 000 produits
+        <a href="{{ route('catalogue') }}">Profiter</a>
     </div>
 
-    <div class="mb-3">
-    @forelse($categories as $category)
-        <a class="btn btn-sm btn-out-or me-1 mb-1" href="{{ url('/catalogue-c' . $loop->index) }}">
-            {{ $category->name }}
-        </a>
-    @empty
-        <span class="text-danger">Aucune catégorie active dans la base.</span>
-    @endforelse
-</div>
+    @include('partials.header')
+    @include('partials.category-menu')
 
-    <div class="row g-3">
-        @forelse($products as $product)
-            <div class="col-6 col-md-4 col-lg-3">
-                <div class="card-p d-flex flex-column h-100">
+    <main class="container mt-4">
+        <nav class="small text-muted mb-2">
+            <a href="{{ route('accueil') }}">Accueil</a>
+            › <a href="{{ route('catalogue') }}">Catalogue</a>
+            @if($currentCategory)
+                › {{ $currentCategory->name }}
+            @endif
+        </nav>
 
-                    <div class="ph" style="background:#E6EEFB">
-                        @if(!empty($product->images) && isset($product->images[0]))
-                            <img
-                                src="{{ \Illuminate\Support\Facades\Storage::url($product->images[0]) }}"
-                                alt="{{ $product->nom }}"
-                                style="width:100%;height:100%;object-fit:cover;"
-                            >
-                        @else
-                            <i class="bi bi-image"></i>
-                        @endif
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+                <h3 class="fw-bold mb-0">
+                    {{ $pageTitle }}
+                    <small class="text-muted fs-6">{{ $products->total() }} produit(s)</small>
+                </h3>
+                @if(request('q'))
+                    <div class="small text-muted mt-1">
+                        Résultats pour « <strong>{{ request('q') }}</strong> »
+                        · <a href="{{ $currentCategory ? route('catalogue.categorie', $currentCategory->slug) : route('catalogue') }}">Réinitialiser</a>
                     </div>
+                @endif
+            </div>
+            <a href="#categories" class="btn btn-or btn-sm">
+                <i class="bi bi-funnel"></i> Toutes les catégories
+            </a>
+        </div>
 
-                    <div class="p-3 d-flex flex-column flex-grow-1">
-                        <div class="ttl">{{ $product->nom }}</div>
+        @if($cleanCategories->isNotEmpty())
+            <div class="d-flex flex-column flex-md-row align-items-md-center gap-2 mb-3">
+                <div class="cat-bar flex-grow-1">
+                    <button type="button"
+                            class="btn btn-sm btn-out-or cat-nav-btn"
+                            aria-label="Défiler vers la gauche"
+                            onclick="document.getElementById('catStrip').scrollBy({ left: -260, behavior: 'smooth' })">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
 
-                        @if($product->marque)
-                            <div class="meta">{{ $product->marque }}</div>
-                        @endif
-
-                        <div class="price">
-                            @if($product->prix_echantillon)
-                                FCFA {{ number_format($product->prix_echantillon, 0, ',', ' ') }}
-                                <small> (échantillon)</small>
-                            @else
-                                Prix sur demande
-                            @endif
-                        </div>
-
-                        <div class="meta mb-3">
-                            MOQ : {{ $product->moq ?? 1 }} pièce(s)
-                        </div>
-
-                        @if($product->categorie)
-                            <div class="meta mb-2">
-                                {{ $product->categorie }}
-                            </div>
-                        @endif
-
-                        <div class="mt-auto">
-                            <a href="#" class="btn btn-out-or btn-sm w-100">
-                                Consulter le produit
+                    <div class="cat-strip" id="catStrip">
+                        <a class="btn btn-sm {{ !$currentCategory ? 'btn-or' : 'btn-out-or' }}"
+                           href="{{ route('catalogue') }}">
+                            Tout
+                        </a>
+                        @foreach($cleanCategories as $cat)
+                            @php
+                                $catSlug = $cat->slug ?: \Illuminate\Support\Str::slug($cat->name);
+                                $isActive = $activeSlug && $activeSlug === $catSlug;
+                            @endphp
+                            <a class="btn btn-sm {{ $isActive ? 'btn-or' : 'btn-out-or' }}"
+                               href="{{ route('catalogue.categorie', $catSlug) }}">
+                                {{ $cat->name }}
                             </a>
+                        @endforeach
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-sm btn-out-or cat-nav-btn"
+                            aria-label="Défiler vers la droite"
+                            onclick="document.getElementById('catStrip').scrollBy({ left: 260, behavior: 'smooth' })">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+
+                <select class="form-select form-select-sm" style="max-width: 240px;"
+                        aria-label="Choisir une catégorie"
+                        onchange="if (this.value) window.location.href = this.value;">
+                    <option value="{{ route('catalogue') }}" {{ !$currentCategory ? 'selected' : '' }}>
+                        Plus de catégories…
+                    </option>
+                    @foreach($cleanCategories as $cat)
+                        @php
+                            $catSlug = $cat->slug ?: \Illuminate\Support\Str::slug($cat->name);
+                            $url = route('catalogue.categorie', $catSlug);
+                        @endphp
+                        <option value="{{ $url }}" {{ $activeSlug === $catSlug ? 'selected' : '' }}>
+                            {{ $cat->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+        @endif
+
+        <div class="row g-3">
+            @forelse($products as $produit)
+                @php
+                    $prix = collect($produit->prix_degressifs ?? [])->pluck('prix')->filter(fn ($v) => is_numeric($v));
+                    $format = fn ($v) => number_format((float) $v, 0, ',', ' ');
+
+                    $image = collect($produit->images ?? [])->first();
+                    $image = is_array($image) ? ($image['path'] ?? $image['url'] ?? null) : $image;
+                    if ($image && ! \Illuminate\Support\Str::startsWith($image, ['http://', 'https://'])) {
+                        $image = asset('storage/' . ltrim($image, '/'));
+                    }
+
+                    $boutique = $produit->boutique_nom ?? 'Planetech Market';
+                    $ville = $produit->ville ?? 'Cotonou';
+                @endphp
+
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="card-p d-flex flex-column h-100">
+                        <a href="{{ url('/produit-' . $produit->id) }}">
+                            <div class="ph overflow-hidden" style="background:#E6EEFB">
+                                @if($image)
+                                    <img src="{{ $image }}" alt="{{ $produit->nom }}" loading="lazy" class="w-100 h-100" style="object-fit:cover">
+                                @else
+                                    📦
+                                @endif
+                            </div>
+                        </a>
+
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <a href="{{ url('/produit-' . $produit->id) }}" class="ttl">{{ $produit->nom }}</a>
+
+                            @if($produit->marque)
+                                <div class="meta">{{ $produit->marque }}</div>
+                            @endif
+
+                            <div class="price">
+                                @if($prix->isNotEmpty())
+                                    FCFA {{ $format($prix->min()) }}@if($prix->min() != $prix->max())–{{ $format($prix->max()) }}@endif
+                                @elseif($produit->prix_echantillon)
+                                    FCFA {{ $format($produit->prix_echantillon) }} <small>(échantillon)</small>
+                                @else
+                                    Prix sur demande
+                                @endif
+                            </div>
+
+                            <div class="meta mb-2">MOQ : {{ $produit->moq ?? 1 }} pièce(s) · {{ $produit->ventes_count ?? 0 }} vendu(s)</div>
+                            <a class="sup" href="{{ url('/boutique-v1') }}">
+                                <i class="bi bi-shop"></i> {{ $boutique }}
+                            </a>
+                            <div class="meta mb-3">
+                                <span class="vb vb-gris">Nouveau</span> · {{ $ville }}
+                            </div>
+
+                            <div class="mt-auto d-grid gap-2">
+                                <a class="btn btn-out-or btn-sm" href="{{ route('panier') }}">
+                                    <i class="bi bi-cart-plus"></i> Ajouter au panier
+                                </a>
+                                <a class="btn btn-mint btn-sm" href="{{ url('/chat-v1') }}">
+                                    <i class="bi bi-chat-dots"></i> Discuter avec le vendeur
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        @empty
-            <div class="col-12">
-                <div class="text-center py-5">
-                    <i class="bi bi-box-seam fs-1 text-muted"></i>
-                    <h5 class="fw-bold mt-3">Aucun produit disponible</h5>
-                    <p class="text-muted">
-                        Les produits publiés apparaîtront ici.
-                    </p>
+            @empty
+                <div class="col-12">
+                    <div class="alert alert-light border text-center py-5">
+                        <i class="bi bi-box-seam fs-1 text-muted"></i>
+                        <h5 class="fw-bold mt-3">Aucun produit disponible</h5>
+                        <p class="text-muted mb-3">
+                            Aucun produit ne correspond à votre sélection pour le moment.
+                        </p>
+                        @if($currentCategory || request('q'))
+                            <a href="{{ route('catalogue') }}" class="btn btn-out-or btn-sm">
+                                Voir tout le catalogue
+                            </a>
+                        @endif
+                    </div>
                 </div>
-            </div>
-        @endforelse
-    </div>
-</main>
+            @endforelse
+        </div>
 
-        @include('partials.footer')
-    </body>
+        <div class="mt-4">
+            {{ $products->links() }}
+        </div>
+    </main>
+
+    <footer class="mt-5 py-4">
+        <div class="container small d-flex flex-wrap justify-content-between gap-3">
+            <div>
+                <b class="text-white">Planetech Market</b><br>
+                Cotonou, Bénin
+            </div>
+            <div>
+                <a href="{{ route('accueil') }}">Accueil</a><br>
+                <a href="{{ route('catalogue') }}">Catalogue</a><br>
+                <a href="{{ route('boutiques') }}">Boutiques vérifiées</a><br>
+                <a href="{{ route('panier') }}">Panier</a>
+            </div>
+            <div>
+                <a href="{{ route('connexion') }}">Connexion</a><br>
+                <a href="{{ route('inscription') }}">Inscription gratuite</a>
+            </div>
+            <div>
+                Votre argent est bloqué<br>
+                jusqu'à la réception.
+            </div>
+        </div>
+    </footer>
+</body>
 </html>
