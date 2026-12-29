@@ -22,11 +22,13 @@ class LoginController extends Controller
             $request->session()->regenerate();
 
             $user = $request->user();
-            $fallbackRoute = optional($user?->shop)->is_active
-                ? route('vendeur.dashboard.actif')
-                : route('vendeur.dashboard');
+            $vendeurUrl = rtrim((string) config('services.vendeur.url', 'http://127.0.0.1:8012'), '/');
 
-            return redirect()->intended($fallbackRoute);
+            if (optional($user?->shop)->is_active) {
+                return redirect()->away($vendeurUrl . '/vendeur/dashboard');
+            }
+
+            return redirect()->away($vendeurUrl . '/vendeur/activation');
         }
 
         throw ValidationException::withMessages([

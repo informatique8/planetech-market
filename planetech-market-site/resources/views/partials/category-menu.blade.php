@@ -28,13 +28,10 @@
 
             <div class="cm-r">
                 @foreach($menuCategories as $category)
-                    @php
-                        $categorySlug = $category->slug ?: \Illuminate\Support\Str::slug($category->name);
-                    @endphp
                     <div class="cp" id="cp{{ $loop->index }}">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h4 class="fw-bold mb-0">{{ $category->name }}</h4>
-                            <a href="{{ route('catalogue.categorie', $categorySlug) }}" class="small">
+                            <a href="{{ route('catalogue.categorie', $category->slug) }}" class="small">
                                 Voir toute la catégorie
                             </a>
                         </div>
@@ -44,7 +41,7 @@
                                 @php
                                     $subSlug = $subcategory->slug ?: \Illuminate\Support\Str::slug($subcategory->name);
                                 @endphp
-                                <a href="{{ route('catalogue.attribute', [$categorySlug, $subSlug]) }}">
+                                <a href="{{ route('catalogue.attribute', [$category->slug, $subSlug]) }}">
                                     <span>
                                         @if($subcategory->image)
                                             <img
@@ -60,7 +57,7 @@
                                 </a>
                             @endforeach
 
-                            <a href="{{ route('catalogue.categorie', $categorySlug) }}">
+                            <a href="{{ route('catalogue.categorie', $category->slug) }}">
                                 <span><i class="bi bi-grid"></i></span>
                                 Voir tout
                             </a>
