@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\BoutiqueController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\SubCategoryController;
 
@@ -27,7 +28,7 @@ Route::prefix('admin')->group(function () {
 
     // Sous-catégories (contrôleur)
     Route::delete('/sous_categories/attributs/{attribute}', [SubCategoryController::class, 'destroyAttribute'])
-    ->name('admin.sous_categories.attributes.destroy');
+        ->name('admin.sous_categories.attributes.destroy');
     Route::get('/sous_categories', [SubCategoryController::class, 'index'])->name('admin.sous_categories');
     Route::post('/sous_categories', [SubCategoryController::class, 'store'])->name('admin.sous_categories.store');
     Route::put('/sous_categories/{category}', [SubCategoryController::class, 'update'])->name('admin.sous_categories.update');
@@ -71,11 +72,13 @@ Route::prefix('admin')->group(function () {
         return view('admin-retraits');
     })->name('admin.retraits');
 
-    Route::get('/vendeurs', function () {
-        return view('admin-vendeurs');
-    })->name('admin.vendeurs');
-
-    Route::get('/vendeurs/{id}', function ($id) {
-        return view('admin-vendeur-detail', ['id' => $id]);
-    })->name('admin.vendeur.detail');
+    // Vendeurs & dossiers boutiques (contrôleur)
+    Route::get('/vendeurs', [BoutiqueController::class, 'index'])->name('admin.vendeurs');
+    Route::get('/vendeurs/{boutique}', [BoutiqueController::class, 'show'])->name('admin.vendeur.detail');
+    Route::get('/vendeurs/{boutique}/fichier/{type}', [BoutiqueController::class, 'fichier'])
+        ->whereIn('type', ['rccm', 'identite', 'ifu'])
+        ->name('admin.vendeur.fichier');
+    Route::post('/vendeurs/{boutique}/valider', [BoutiqueController::class, 'valider'])->name('admin.vendeur.valider');
+    Route::post('/vendeurs/{boutique}/rejeter', [BoutiqueController::class, 'rejeter'])->name('admin.vendeur.rejeter');
+    Route::patch('/vendeurs/{boutique}/suspendre', [BoutiqueController::class, 'suspendre'])->name('admin.vendeur.suspendre');
 });
