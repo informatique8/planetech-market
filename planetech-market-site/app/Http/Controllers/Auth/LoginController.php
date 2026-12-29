@@ -24,6 +24,10 @@ class LoginController extends Controller
             $user = $request->user();
             $vendeurUrl = rtrim((string) config('services.vendeur.url', 'http://127.0.0.1:8012'), '/');
 
+            if (auth()->user()->role === 'vendeur') {
+            return redirect()->away('http://127.0.0.1:8012/vendeur/activation');
+            }
+
             if (optional($user?->shop)->is_active) {
                 return redirect()->away($vendeurUrl . '/vendeur/dashboard');
             }

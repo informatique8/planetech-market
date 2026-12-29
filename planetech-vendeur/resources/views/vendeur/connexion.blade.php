@@ -20,15 +20,20 @@
 
         <p class="text-muted">Gérez votre boutique, vos commandes et votre portefeuille.</p>
 
-        <form action="{{ route('vendeur.dashboard') }}">
-            <label class="form-label">E-mail ou téléphone</label>
-            <input class="form-control mb-3" required>
+        @if ($errors->any())
+    <div class="alert alert-danger small">{{ $errors->first() }}</div>
+@endif
 
-            <label class="form-label">Mot de passe</label>
-            <input type="password" class="form-control mb-3" required>
+<form method="POST" action="{{ route('vendeur.connexion') }}">
+    @csrf
+    <label class="form-label">E-mail ou téléphone</label>
+    <input name="identifiant" value="{{ old('identifiant') }}" class="form-control mb-3" required>
 
-            <button class="btn btn-g w-100 py-2">Se connecter</button>
-        </form>
+    <label class="form-label">Mot de passe</label>
+    <input type="password" name="password" class="form-control mb-3" required>
+
+    <button class="btn btn-g w-100 py-2">Se connecter</button>
+</form>
 
         <p class="small text-center mt-3 mb-0">
             Compte non activé ? <a href="{{ route('vendeur.activation') }}">Voir l'activation</a>

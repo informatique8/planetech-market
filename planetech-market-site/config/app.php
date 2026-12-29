@@ -123,4 +123,5 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    'vendeur_url' => 'http://127.0.0.1:8012',
 ];
