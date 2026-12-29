@@ -9,6 +9,73 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
     <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
+
+    <style>
+        .page-fluid {
+            max-width: 1720px;
+            margin: 0 auto;
+        }
+
+        /* Grille produits : 2 (mobile) -> 3 (md) -> 4 (lg/xl) -> 6 (xxl) */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        @media (min-width: 768px) {
+            .products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (min-width: 992px) {
+            .products-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        }
+        @media (min-width: 1200px) {
+            .products-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+        }
+
+        /* Carrousel des 3 colonnes du milieu (jusqu'à 20 cartes) */
+        .mid-carousel-wrap {
+            position: relative;
+            min-width: 0;
+        }
+        .mid-carousel-track {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            padding: 2px;
+        }
+        .mid-carousel-track::-webkit-scrollbar {
+            display: none;
+        }
+        .mid-carousel-item {
+            flex: 0 0 100%;
+            min-width: 0;
+        }
+        @media (min-width: 768px) {
+            .mid-carousel-item { flex: 0 0 calc((100% - 12px) / 2); }
+        }
+        @media (min-width: 992px) {
+            .mid-carousel-item { flex: 0 0 calc((100% - 24px) / 3); }
+        }
+
+        .mid-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 5;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid #dee2e6;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .14);
+            display: grid;
+            place-items: center;
+        }
+        .mid-nav-prev { left: 6px; }
+        .mid-nav-next { right: 6px; }
+    </style>
 </head>
 
 <body>
@@ -18,11 +85,10 @@
     </div>
 
     @include('partials.header')
-
     @include('partials.category-menu')
 
     <section class="hero-bg">
-        <div class="container text-center">
+        <div class="container-fluid page-fluid px-2 px-md-3 px-xxl-4 text-center">
             <div class="tabs-s">
                 <a class="on" href="{{ route('catalogue') }}">Produits</a>
                 <a href="{{ route('boutiques') }}">Boutiques</a>
@@ -62,7 +128,7 @@
         </div>
     </section>
 
-    <main class="container">
+    <main class="container-fluid page-fluid px-2 px-md-3 px-xxl-4">
         <div class="box mb-3">
             <div class="strip">
                 <div>
@@ -94,11 +160,58 @@
         @php
             $sidebarCategories = ($menuCategories ?? collect())->take(6);
             $featuredCategories = ($menuCategories ?? collect())->take(3);
-            $bgColors = ['#E2F3EA', '#E6EEFB', '#FFF3E6'];
+            $bgColors = ['#E7E9F7', '#E2F3EA', '#E6EEFB', '#FFF3E6'];
+
+            $publies = fn () => \App\Models\Product::where('statut', '!=', 'brouillon');
+
+            // 1) Historique de navigation
+            $ids = array_filter(explode(',', (string) request()->cookie('historique')));
+            $vus = $publies()->whereIn('id', $ids)->get()
+                ->sortBy(fn ($p) => array_search($p->id, $ids))->take(5);
+
+            $midItems = collect();
+            foreach ($vus as $p) {
+                $midItems->push([
+                    'label' => 'Historique de navigation',
+                    'titre' => $p->nom,
+                    'produit' => $p,
+                    'lien' => url('/produit-' . $p->id),
+                ]);
+            }
+
+            // 2) Recherches fréquentes (jusqu'à 20 au total)
+            $termes = \Illuminate\Support\Facades\DB::table('recherches')
+                ->orderByDesc('total')->take(30)->pluck('terme');
+
+            foreach ($termes as $terme) {
+                if ($midItems->count() >= 20) break;
+                $p = $publies()->where('nom', 'like', "%{$terme}%")->first();
+                if ($p && !$midItems->contains(fn ($row) => $row['produit']->id === $p->id)) {
+                    $midItems->push([
+                        'label' => 'Recherches fréquentes',
+                        'titre' => $terme,
+                        'produit' => $p,
+                        'lien' => route('catalogue', ['q' => $terme]),
+                    ]);
+                }
+            }
+
+            // 3) Complément avec les produits récents pour atteindre max 20
+            foreach ($publies()->latest()->take(25)->get() as $p) {
+                if ($midItems->count() >= 20) break;
+                if ($midItems->contains(fn ($row) => $row['produit']->id === $p->id)) continue;
+                $midItems->push([
+                    'label' => 'Recherches fréquentes',
+                    'titre' => $p->nom,
+                    'produit' => $p,
+                    'lien' => url('/produit-' . $p->id),
+                ]);
+            }
+            $midItems = $midItems->take(20)->values();
         @endphp
 
         <div class="row g-3">
-            <div class="col-lg-3">
+            <div class="col-lg-3 col-xxl-2">
                 <div class="hc scrl">
                     <h6>Catégories pour vous</h6>
 
@@ -129,41 +242,37 @@
                 </div>
             </div>
 
-            <div class="col-md-4 col-lg-2">
-                <div class="hc">
-                    <h6>Historique de navigation</h6>
-                    <a class="ft position-relative" style="background:#E7E9F7;height:210px" href="{{ url('/produit-7') }}">📱</a>
+            <div class="col-lg-6 col-xxl-8 mid-carousel-wrap">
+                <button type="button" class="mid-nav-btn mid-nav-prev" id="midPrev" aria-label="Précédent">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+
+                <div class="mid-carousel-track" id="midTrack">
+                    @foreach($midItems as $i => $item)
+                        @php $img = \App\Models\Boutique::image($item['produit']); @endphp
+                        <div class="mid-carousel-item">
+                            <div class="hc h-100">
+                                <h6>{{ $item['label'] }}</h6>
+                                <div class="small text-muted mb-2 text-truncate">{{ $item['titre'] }}</div>
+                                <a class="ft" style="background:{{ $bgColors[$i % count($bgColors)] }};height:210px" href="{{ $item['lien'] }}">
+                                    @if($img)
+                                        <img src="{{ $img }}" alt="{{ $item['titre'] }}" class="w-100 h-100 object-fit-cover rounded">
+                                    @else
+                                        📦
+                                    @endif
+                                </a>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
+
+                <button type="button" class="mid-nav-btn mid-nav-next" id="midNext" aria-label="Suivant">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
             </div>
 
-            @foreach($featuredCategories->take(2) as $i => $featCat)
-                @php
-                    $bg = $bgColors[$i % count($bgColors)];
-                    $firstAttr = optional($featCat->visualAttributes)->first();
-                    $firstChild = $featCat->children->first() ?? $featCat->childrenRecursive->first();
-                    $cardTitle = $firstAttr?->name ?? $firstChild?->name ?? $featCat->name;
-                    $cardImage = $firstAttr?->image_url ?? $firstChild?->image_url ?? $featCat->image_url;
-                    $cardHref = $firstAttr
-                        ? route('catalogue.attribute', [$featCat->slug, $firstAttr->slug])
-                        : '#cp' . $i;
-                @endphp
-                <div class="col-md-4 col-lg-2">
-                    <div class="hc">
-                        <h6>Recherches fréquentes</h6>
-                        <div class="small text-muted mb-2 text-truncate">{{ $cardTitle }}</div>
-                        <a class="ft" style="background:{{ $bg }}" href="{{ $cardHref }}">
-                            @if($cardImage)
-                                <img src="{{ $cardImage }}" alt="{{ $cardTitle }}" class="w-100 h-100 object-fit-cover rounded">
-                            @else
-                                📹
-                            @endif
-                        </a>
-                    </div>
-                </div>
-            @endforeach
-
-            <div class="col-lg-3">
-                <div class="banner">
+            <div class="col-lg-3 col-xxl-2">
+                <div class="banner h-100">
                     <div>
                         <small>Sélection pour votre activité</small>
                         <h4 class="fw-bold mt-1">Produits de qualité, boutiques vérifiées</h4>
@@ -190,11 +299,7 @@
         </div>
 
         @php
-            $produits = \App\Models\Product::orderBy('id')->take(50)->get();
-
-            // Valeurs provisoires : il n'y a pas encore de table des boutiques
-            $boutique = 'Planetech Market';
-            $ville = 'Cotonou';
+            $produits = \App\Models\Product::with('boutique')->orderBy('id')->take(50)->get();
         @endphp
 
         <h3 class="sec">
@@ -202,60 +307,52 @@
             <small class="text-muted fs-6">les 50 premiers produits</small>
         </h3>
 
-        <div class="row g-3">
+        <div class="products-grid">
             @forelse ($produits as $produit)
                 @php
                     $prix = collect($produit->prix_degressifs ?? [])->pluck('prix')->filter(fn ($v) => is_numeric($v));
                     $format = fn ($v) => number_format((float) $v, 0, ',', ' ');
-
-                    $image = collect($produit->images ?? [])->first();
-                    $image = is_array($image) ? ($image['path'] ?? $image['url'] ?? null) : $image;
-
-                    if ($image && ! \Illuminate\Support\Str::startsWith($image, ['http://', 'https://'])) {
-                        $image = asset('storage/' . ltrim($image, '/'));
-                    }
+                    $image = \App\Models\Boutique::image($produit);
                 @endphp
 
-                <div class="col-6 col-md-4 col-lg-3">
-                    <div class="card-p d-flex flex-column h-100">
-                        <a href="{{ url('/produit-' . $produit->id) }}">
-                            <div class="ph overflow-hidden" style="background:#E2F3EA">
-                                @if ($image)
-                                    <img src="{{ $image }}" alt="{{ $produit->nom }}" loading="lazy"
-                                         class="w-100 h-100" style="object-fit:cover">
-                                @else
-                                    📦
-                                @endif
-                            </div>
+                <div class="card-p d-flex flex-column h-100">
+                    <a href="{{ url('/produit-' . $produit->id) }}">
+                        <div class="ph overflow-hidden" style="background:#E2F3EA">
+                            @if ($image)
+                                <img src="{{ $image }}" alt="{{ $produit->nom }}" loading="lazy"
+                                     class="w-100 h-100" style="object-fit:cover">
+                            @else
+                                📦
+                            @endif
+                        </div>
+                    </a>
+
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <a href="{{ url('/produit-' . $produit->id) }}" class="ttl">{{ $produit->nom }}</a>
+
+                        <div class="price">
+                            @if ($prix->isEmpty())
+                                Prix sur demande
+                            @else
+                                FCFA {{ $format($prix->min()) }}@if ($prix->min() != $prix->max())–{{ $format($prix->max()) }}@endif
+                            @endif
+                        </div>
+
+                        <div class="meta mb-2">MOQ : {{ $produit->moq ?? 1 }} pièce(s) · {{ $produit->ventes_count ?? 0 }} vendu(s)</div>
+                        <a class="sup" href="{{ $produit->boutique ? route('boutique', $produit->boutique) : route('boutiques') }}">
+                            <i class="bi bi-shop"></i> {{ $produit->boutique?->nom ?? 'Planetech Market' }}
                         </a>
+                        <div class="meta mb-3">
+                            <span class="vb vb-gris">Nouveau</span> · {{ $produit->boutique?->commune ?? 'Cotonou' }}
+                        </div>
 
-                        <div class="p-3 d-flex flex-column flex-grow-1">
-                            <a href="{{ url('/produit-' . $produit->id) }}" class="ttl">{{ $produit->nom }}</a>
-
-                            <div class="price">
-                                @if ($prix->isEmpty())
-                                    Prix sur demande
-                                @else
-                                    FCFA {{ $format($prix->min()) }}@if ($prix->min() != $prix->max())–{{ $format($prix->max()) }}@endif
-                                @endif
-                            </div>
-
-                            <div class="meta mb-2">MOQ : {{ $produit->moq ?? 1 }} pièce(s) · {{ $produit->ventes_count ?? 0 }} vendu(s)</div>
-                            <a class="sup" href="{{ url('/boutique-v1') }}">
-                                <i class="bi bi-shop"></i> {{ $boutique }}
+                        <div class="mt-auto d-grid gap-2">
+                            <a class="btn btn-out-or btn-sm" href="{{ route('panier') }}">
+                                <i class="bi bi-cart-plus"></i> Ajouter au panier
                             </a>
-                            <div class="meta mb-3">
-                                <span class="vb vb-gris">Nouveau</span> · {{ $ville }}
-                            </div>
-
-                            <div class="mt-auto d-grid gap-2">
-                                <a class="btn btn-out-or btn-sm" href="{{ route('panier') }}">
-                                    <i class="bi bi-cart-plus"></i> Ajouter au panier
-                                </a>
-                                <a class="btn btn-mint btn-sm" href="{{ url('/chat-v1') }}">
-                                    <i class="bi bi-chat-dots"></i> Discuter avec le vendeur
-                                </a>
-                            </div>
+                            <a class="btn btn-mint btn-sm" href="{{ url('/chat-v1') }}">
+                                <i class="bi bi-chat-dots"></i> Discuter avec le vendeur
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -276,66 +373,21 @@
         </div>
 
         @php
-    $boutiques = \App\Models\Boutique::with(['user', 'produits'])
-        ->where('statut', 'actif')->latest()->take(3)->get();
-    $fonds = ['#E2F3EA', '#E6EEFB', '#F3EBDD'];
-    $fichier = fn ($chemin) => \Illuminate\Support\Str::startsWith($chemin, 'http')
-        ? $chemin
-        : config('app.vendeur_url') . '/storage/' . preg_replace('#^/?(storage/)?#', '', $chemin);
-@endphp
-
-<div class="row g-3">
-    @forelse ($boutiques as $b)
-        @php
-            $annees = (int) $b->user?->created_at?->diffInYears(now());
-            $categories = $b->produits->pluck('categorie')->unique()->take(3)->implode(', ');
-            $vignettes = $b->produits->map(function ($p) {
-                $img = collect($p->images ?? [])->first();
-                return is_array($img) ? ($img['path'] ?? $img['url'] ?? null) : $img;
-            })->filter()->take(3);
+            $boutiques = \App\Models\Boutique::with(['user', 'produits'])
+                ->where('statut', 'actif')->latest()->take(3)->get();
         @endphp
 
-        <div class="col-md-6 col-lg-4">
-            <div class="hc h-100 d-flex flex-column">
-                <div class="d-flex gap-3 align-items-center mb-3">
-                    <img src="{{ $fichier($b->logo) }}" alt="{{ $b->nom }}" class="rounded-circle"
-                         style="width:56px;height:56px;object-fit:cover">
-                    <div>
-                        <b>{{ $b->nom }}</b><br>
-                        <span class="vb vb-bleu">Vérifié</span>
-                    </div>
-                </div>
-
-                <div class="meta mb-1"><i class="bi bi-geo-alt"></i> {{ $b->commune }} · BJ</div>
-                <div class="meta mb-1">
-                    ★ 4.5 · {{ $annees > 0 ? $annees . ($annees > 1 ? ' ans' : ' an') . ' sur Planetech' : 'Nouveau sur Planetech' }}
-                </div>
-                <div class="meta mb-3">
-                    {{ $categories ? $categories . ' · ' : '' }}{{ $b->produits->count() }} produit(s)
-                </div>
-
-                <div class="d-flex gap-2 mb-3">
-                    @foreach ($vignettes as $img)
-                        <span class="st flex-fill py-2 text-center" style="background:{{ $fonds[$loop->parent->index % 3] }}">
-                            <img src="{{ $fichier($img) }}" alt="" style="width:100%;height:45px;object-fit:contain">
-                        </span>
-                    @endforeach
-                </div>
-
-                <a class="btn btn-or w-100 mt-auto" href="{{ url('/boutique-v1') }}">
-                    <i class="bi bi-shop"></i> Visiter la boutique
-                </a>
-            </div>
+        <div class="row g-3">
+            @forelse ($boutiques as $b)
+                @include('partials.boutique-carte')
+            @empty
+                <p class="text-muted">Aucune boutique vérifiée pour le moment.</p>
+            @endforelse
         </div>
-    @empty
-        <p class="text-muted">Aucune boutique vérifiée pour le moment.</p>
-    @endforelse
-</div>
-
     </main>
 
     <footer class="mt-5 py-4">
-        <div class="container small d-flex flex-wrap justify-content-between gap-3">
+        <div class="container-fluid page-fluid px-2 px-md-3 px-xxl-4 small d-flex flex-wrap justify-content-between gap-3">
             <div>
                 <b class="text-white">Planetech Market</b><br>
                 Cotonou, Bénin
@@ -359,5 +411,93 @@
             </div>
         </div>
     </footer>
+
+    <script>
+        (() => {
+            const track = document.getElementById('midTrack');
+            const wrap = track ? track.closest('.mid-carousel-wrap') : null;
+            const prev = document.getElementById('midPrev');
+            const next = document.getElementById('midNext');
+            if (!track) return;
+
+            const AUTO_DELAY = 3500;
+            const PAUSE_AFTER_USER = 6000;
+
+            let timer = null;
+            let resumeTimer = null;
+            let paused = false;
+
+            const step = () => {
+                const card = track.querySelector('.mid-carousel-item');
+                if (!card) return 300;
+                const gap = parseFloat(getComputedStyle(track).gap) || 12;
+                return card.getBoundingClientRect().width + gap;
+            };
+
+            const advance = (dir = 1) => {
+                const maxScroll = track.scrollWidth - track.clientWidth;
+                if (maxScroll <= 2) return;
+
+                if (dir > 0 && track.scrollLeft >= maxScroll - 4) {
+                    track.scrollTo({ left: 0, behavior: 'smooth' });
+                } else if (dir < 0 && track.scrollLeft <= 4) {
+                    track.scrollTo({ left: maxScroll, behavior: 'smooth' });
+                } else {
+                    track.scrollBy({ left: dir * step(), behavior: 'smooth' });
+                }
+            };
+
+            const stopAuto = () => {
+                if (timer) {
+                    clearInterval(timer);
+                    timer = null;
+                }
+            };
+
+            const startAuto = () => {
+                stopAuto();
+                if (paused || document.hidden) return;
+                timer = setInterval(() => advance(1), AUTO_DELAY);
+            };
+
+            const pauseTemporarily = () => {
+                stopAuto();
+                if (resumeTimer) clearTimeout(resumeTimer);
+                resumeTimer = setTimeout(() => {
+                    if (!paused) startAuto();
+                }, PAUSE_AFTER_USER);
+            };
+
+            prev?.addEventListener('click', () => {
+                advance(-1);
+                pauseTemporarily();
+            });
+
+            next?.addEventListener('click', () => {
+                advance(1);
+                pauseTemporarily();
+            });
+
+            (wrap || track).addEventListener('mouseenter', () => {
+                paused = true;
+                stopAuto();
+            });
+
+            (wrap || track).addEventListener('mouseleave', () => {
+                paused = false;
+                startAuto();
+            });
+
+            track.addEventListener('pointerdown', pauseTemporarily, { passive: true });
+            track.addEventListener('wheel', pauseTemporarily, { passive: true });
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) stopAuto();
+                else startAuto();
+            });
+
+            startAuto();
+        })();
+    </script>
 </body>
 </html>

@@ -1,12 +1,12 @@
 <header class="topbar border-bottom bg-white sticky-top">
-    <div class="container">
-        <div class="d-flex align-items-center gap-3 py-2 py-lg-3 flex-wrap flex-lg-nowrap">
+    <div class="container-fluid page-fluid px-2 px-md-3 px-xxl-4">
+        <div class="d-flex align-items-center gap-2 gap-lg-3 py-2 py-lg-3 flex-wrap flex-lg-nowrap">
             <a class="logo text-decoration-none flex-shrink-0" href="{{ route('accueil') }}">
                 Planetech<span>Market</span>
             </a>
 
             @unless(request()->routeIs('accueil'))
-                <form action="{{ route('catalogue') }}" method="GET" class="flex-grow-1 mx-lg-2 order-3 order-lg-2 w-100 w-lg-auto">
+                <form action="{{ route('catalogue') }}" method="GET" class="flex-grow-1 mx-lg-2 order-3 order-lg-2 w-100">
                     <div class="input-group input-group-sm rounded-pill overflow-hidden border bg-light px-2">
                         <span class="input-group-text bg-transparent border-0 text-muted ps-1">
                             <i class="bi bi-search"></i>
@@ -33,8 +33,8 @@
                 <div class="flex-grow-1 d-none d-lg-block"></div>
             @endunless
 
-            <div class="d-flex align-items-center gap-2 gap-md-3 ms-auto ms-lg-0 order-2 order-lg-3 flex-shrink-0">
-                <div class="d-none xl-flex d-xl-flex align-items-center gap-2 small text-nowrap pe-2 border-end">
+            <div class="d-flex align-items-center gap-1 gap-sm-2 gap-md-3 ms-auto ms-lg-0 order-2 order-lg-3 flex-shrink-0">
+                <div class="d-none d-xl-flex align-items-center gap-2 small text-nowrap pe-2 border-end">
                     <span class="lh-1">
                         <span class="text-muted" style="font-size:.72rem;">Livrer à</span><br>
                         <b>🇧🇯 BJ</b>
@@ -64,8 +64,10 @@
                     </a>
                 @endauth
 
-                <a href="{{ route('inscription') }}" class="btn btn-or btn-sm rounded-pill px-3 py-2 fw-semibold text-nowrap">
-                    <i class="bi bi-shop-window me-1"></i> Créer ma boutique
+                <a href="{{ route('inscription') }}" class="btn btn-or btn-sm rounded-pill px-2 px-sm-3 py-2 fw-semibold text-nowrap">
+                    <i class="bi bi-shop-window me-sm-1"></i>
+                    <span class="d-none d-sm-inline">Créer ma boutique</span>
+                    <span class="d-sm-none">Boutique</span>
                 </a>
             </div>
         </div>

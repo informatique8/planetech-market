@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ $boutique->nom }} · Planetech Market</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
+    <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
+    <style>
+        .page-fluid {
+            max-width: 1720px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .ptm-body .page-fluid.container-fluid {
+            max-width: 1720px;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 12px !important;
+            padding-right: 12px !important;
+        }
+
+        @media (min-width: 768px) {
+            .ptm-body .page-fluid.container-fluid {
+                padding-left: 16px !important;
+                padding-right: 16px !important;
+            }
+        }
+
+        @media (min-width: 1400px) {
+            .ptm-body .page-fluid.container-fluid {
+                padding-left: 24px !important;
+                padding-right: 24px !important;
+            }
+        }
+
+        /* Grille produits : 2 (mobile) -> 3 (md) -> 4 (lg) -> 6 (xxl / desktop large) */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        @media (min-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 992px) {
+            .products-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .products-grid {
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+                gap: 14px;
+            }
+        }
+    </style>
+</head>
+<body class="ptm-body">
+    <div class="promo">
+        Prêts pour 2027 : jusqu'à -20 % sur plus de 5 000 produits
+        <a href="{{ route('catalogue') }}">Profiter</a>
+    </div>
+
+    @include('partials.header')
+    @include('partials.category-menu')
+
+    <main class="container-fluid page-fluid mt-4 px-2 px-md-3 px-xxl-4">
+        @if (session('avis_ok'))
+            <div class="alert alert-success">{{ session('avis_ok') }}</div>
+        @endif
+
+        <div class="hc mb-4 d-flex gap-3 flex-wrap align-items-center">
+            <img src="{{ \App\Models\Boutique::fichier($boutique->logo) }}" alt="{{ $boutique->nom }}" class="rounded-circle"
+                 style="width:72px;height:72px;object-fit:cover">
+            <div class="flex-grow-1 min-w-0">
+                <h3 class="fw-bold mb-1">{{ $boutique->nom }} <span class="vb vb-bleu">Vérifié</span></h3>
+                <div class="meta">
+                    <i class="bi bi-geo-alt"></i> {{ $boutique->commune }}
+                    @if ($boutique->categories()) · {{ $boutique->categories() }} @endif
+                    · @include('partials.etoiles', ['b' => $boutique]) · {{ $boutique->anciennete() }}
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-or" onclick="document.getElementById('fenetreAvis').showModal()">
+                <i class="bi bi-star"></i> Laisser un avis
+            </button>
+
+            <a href="{{ route('boutiques') }}" class="btn btn-out-or">
+                <i class="bi bi-arrow-left"></i> Toutes les boutiques
+            </a>
+        </div>
+
+        <h4 class="fw-bold mb-3">Produits de la boutique</h4>
+
+        <div class="products-grid">
+            @forelse ($boutique->produits as $produit)
+                @php
+                    $prix = collect($produit->prix_degressifs ?? [])->pluck('prix')->filter(fn ($v) => is_numeric($v));
+                    $format = fn ($v) => number_format((float) $v, 0, ',', ' ');
+                    $image = \App\Models\Boutique::image($produit);
+                    $lien = url('/produit-' . $produit->id);
+                @endphp
+
+                <div class="card-p d-flex flex-column h-100 min-w-0">
+                    <a href="{{ $lien }}">
+                        <div class="ph overflow-hidden" style="background:#E6EEFB">
+                            @if ($image)
+                                <img src="{{ $image }}" alt="{{ $produit->nom }}" loading="lazy" class="w-100 h-100" style="object-fit:cover">
+                            @else
+                                📦
+                            @endif
+                        </div>
+                    </a>
+                    <div class="p-3 d-flex flex-column flex-grow-1 min-w-0">
+                        <a href="{{ $lien }}" class="ttl text-truncate">{{ $produit->nom }}</a>
+                        <div class="price">
+                            @if ($prix->isEmpty())
+                                Prix sur demande
+                            @else
+                                FCFA {{ $format($prix->min()) }}@if ($prix->min() != $prix->max())–{{ $format($prix->max()) }}@endif
+                            @endif
+                        </div>
+                        <div class="meta mb-2">MOQ : {{ $produit->moq ?? 1 }} pièce(s) · {{ $produit->ventes_count ?? 0 }} vendu(s)</div>
+                        <span class="sup text-truncate"><i class="bi bi-shop"></i> {{ $boutique->nom }}</span>
+                        <div class="meta mb-3"><span class="vb vb-bleu">Vérifié</span> · {{ $boutique->commune }}</div>
+                        <div class="mt-auto d-grid gap-2">
+                            <a class="btn btn-out-or btn-sm" href="{{ route('panier') }}"><i class="bi bi-cart-plus"></i> Ajouter au panier</a>
+                            <a class="btn btn-mint btn-sm" href="{{ url('/chat-v1') }}"><i class="bi bi-chat-dots"></i> Discuter avec le vendeur</a>
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <p class="text-muted">Cette boutique n'a pas encore de produit publié.</p>
+            @endforelse
+        </div>
+
+        @include('partials.avis')
+    </main>
+
+    @include('partials.footer')
+</body>
+</html>

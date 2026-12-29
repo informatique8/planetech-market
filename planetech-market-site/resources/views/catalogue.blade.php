@@ -19,6 +19,60 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
     <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
     <style>
+        .page-fluid {
+            max-width: 1720px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .ptm-body .page-fluid.container-fluid {
+            max-width: 1720px;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 12px !important;
+            padding-right: 12px !important;
+        }
+
+        @media (min-width: 768px) {
+            .ptm-body .page-fluid.container-fluid {
+                padding-left: 16px !important;
+                padding-right: 16px !important;
+            }
+        }
+
+        @media (min-width: 1400px) {
+            .ptm-body .page-fluid.container-fluid {
+                padding-left: 24px !important;
+                padding-right: 24px !important;
+            }
+        }
+
+        /* Grille produits : 2 (mobile) -> 3 (md) -> 4 (lg) -> 6 (xl/xxl) */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        @media (min-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 992px) {
+            .products-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .products-grid {
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+                gap: 14px;
+            }
+        }
+
         .cat-bar {
             display: flex;
             align-items: center;
@@ -56,7 +110,7 @@
         }
     </style>
 </head>
-<body>
+<body class="ptm-body">
     <div class="promo">
         Prêts pour 2027 : jusqu'à -20 % sur plus de 5 000 produits
         <a href="{{ route('catalogue') }}">Profiter</a>
@@ -65,7 +119,7 @@
     @include('partials.header')
     @include('partials.category-menu')
 
-    <main class="container mt-4">
+    <main class="container-fluid page-fluid mt-4 px-2 px-md-3 px-xxl-4">
         <nav class="small text-muted mb-2">
             <a href="{{ route('accueil') }}">Accueil</a>
             › <a href="{{ route('catalogue') }}">Catalogue</a>
@@ -146,24 +200,24 @@
             </div>
         @endif
 
-        <div class="row g-3">
-            @forelse($products as $produit)
-                @php
-                    $prix = collect($produit->prix_degressifs ?? [])->pluck('prix')->filter(fn ($v) => is_numeric($v));
-                    $format = fn ($v) => number_format((float) $v, 0, ',', ' ');
+        @if($products->isNotEmpty())
+            <div class="products-grid">
+                @foreach($products as $produit)
+                    @php
+                        $prix = collect($produit->prix_degressifs ?? [])->pluck('prix')->filter(fn ($v) => is_numeric($v));
+                        $format = fn ($v) => number_format((float) $v, 0, ',', ' ');
 
-                    $image = collect($produit->images ?? [])->first();
-                    $image = is_array($image) ? ($image['path'] ?? $image['url'] ?? null) : $image;
-                    if ($image && ! \Illuminate\Support\Str::startsWith($image, ['http://', 'https://'])) {
-                        $image = asset('storage/' . ltrim($image, '/'));
-                    }
+                        $image = collect($produit->images ?? [])->first();
+                        $image = is_array($image) ? ($image['path'] ?? $image['url'] ?? null) : $image;
+                        if ($image && ! \Illuminate\Support\Str::startsWith($image, ['http://', 'https://'])) {
+                            $image = asset('storage/' . ltrim($image, '/'));
+                        }
 
-                    $boutique = $produit->boutique_nom ?? 'Planetech Market';
-                    $ville = $produit->ville ?? 'Cotonou';
-                @endphp
+                        $boutique = $produit->boutique_nom ?? 'Planetech Market';
+                        $ville = $produit->ville ?? 'Cotonou';
+                    @endphp
 
-                <div class="col-6 col-md-4 col-lg-3">
-                    <div class="card-p d-flex flex-column h-100">
+                    <div class="card-p d-flex flex-column h-100 min-w-0">
                         <a href="{{ url('/produit-' . $produit->id) }}">
                             <div class="ph overflow-hidden" style="background:#E6EEFB">
                                 @if($image)
@@ -174,11 +228,11 @@
                             </div>
                         </a>
 
-                        <div class="p-3 d-flex flex-column flex-grow-1">
-                            <a href="{{ url('/produit-' . $produit->id) }}" class="ttl">{{ $produit->nom }}</a>
+                        <div class="p-3 d-flex flex-column flex-grow-1 min-w-0">
+                            <a href="{{ url('/produit-' . $produit->id) }}" class="ttl text-truncate">{{ $produit->nom }}</a>
 
                             @if($produit->marque)
-                                <div class="meta">{{ $produit->marque }}</div>
+                                <div class="meta text-truncate">{{ $produit->marque }}</div>
                             @endif
 
                             <div class="price">
@@ -192,7 +246,7 @@
                             </div>
 
                             <div class="meta mb-2">MOQ : {{ $produit->moq ?? 1 }} pièce(s) · {{ $produit->ventes_count ?? 0 }} vendu(s)</div>
-                            <a class="sup" href="{{ url('/boutique-v1') }}">
+                            <a class="sup text-truncate" href="{{ url('/boutique-v1') }}">
                                 <i class="bi bi-shop"></i> {{ $boutique }}
                             </a>
                             <div class="meta mb-3">
@@ -209,32 +263,30 @@
                             </div>
                         </div>
                     </div>
-                </div>
-            @empty
-                <div class="col-12">
-                    <div class="alert alert-light border text-center py-5">
-                        <i class="bi bi-box-seam fs-1 text-muted"></i>
-                        <h5 class="fw-bold mt-3">Aucun produit disponible</h5>
-                        <p class="text-muted mb-3">
-                            Aucun produit ne correspond à votre sélection pour le moment.
-                        </p>
-                        @if($currentCategory || request('q'))
-                            <a href="{{ route('catalogue') }}" class="btn btn-out-or btn-sm">
-                                Voir tout le catalogue
-                            </a>
-                        @endif
-                    </div>
-                </div>
-            @endforelse
-        </div>
+                @endforeach
+            </div>
+        @else
+            <div class="alert alert-light border text-center py-5">
+                <i class="bi bi-box-seam fs-1 text-muted"></i>
+                <h5 class="fw-bold mt-3">Aucun produit disponible</h5>
+                <p class="text-muted mb-3">
+                    Aucun produit ne correspond à votre sélection pour le moment.
+                </p>
+                @if($currentCategory || request('q'))
+                    <a href="{{ route('catalogue') }}" class="btn btn-out-or btn-sm">
+                        Voir tout le catalogue
+                    </a>
+                @endif
+            </div>
+        @endif
 
-        <div class="mt-4">
+        <div class="mt-4 d-flex justify-content-center">
             {{ $products->links() }}
         </div>
     </main>
 
     <footer class="mt-5 py-4">
-        <div class="container small d-flex flex-wrap justify-content-between gap-3">
+        <div class="container-fluid page-fluid px-2 px-md-3 px-xxl-4 small d-flex flex-wrap justify-content-between gap-3">
             <div>
                 <b class="text-white">Planetech Market</b><br>
                 Cotonou, Bénin
