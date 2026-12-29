@@ -10,7 +10,18 @@ use App\Http\Controllers\CatalogueAttributeController;
 // ---------- Pages simples ----------
 Route::view('/', 'index')->name('accueil');
 Route::view('/panier', 'panier')->name('panier');
-Route::view('/boutiques', 'boutiques')->name('boutiques');
+Route::get('/boutiques', function () {
+    $boutiques = \App\Models\Boutique::with(['user', 'produits'])
+        ->where('statut', 'actif')->latest()->paginate(12);
+
+    return view('boutiques', compact('boutiques'));
+})->name('boutiques');
+
+Route::get('/boutique/{boutique}', function (\App\Models\Boutique $boutique) {
+    abort_unless($boutique->statut === 'actif', 404);
+
+    return view('boutique', ['boutique' => $boutique->load(['user', 'produits'])]);
+})->name('boutique');
 
 // ---------- Authentification ----------
 Route::view('/connexion', 'connexion')->name('connexion');
@@ -48,6 +59,7 @@ Route::get('/chat-v{n}', function ($n) {
 
 // ---------- Catalogue & filtrage ----------
 Route::get('/catalogue', [CategoryController::class, 'index'])
+    ->middleware(\App\Http\Middleware\EnregistrerRecherche::class)
     ->name('catalogue');
 
 Route::get('/catalogue/{slug}', [CategoryController::class, 'index'])
@@ -59,5 +71,13 @@ Route::get('/catalogue/{categorySlug}/{attributeSlug}', [CatalogueAttributeContr
 // ---------- Produits ----------
 Route::get('/produit-{id}', function ($id) {
     $produit = \App\Models\Product::findOrFail($id);
-    return view('produit', ['produit' => $produit]);
+
+    $historique = collect(explode(',', (string) request()->cookie('historique')))
+        ->filter()->reject(fn ($v) => $v == $id)->prepend($id)->take(10)->implode(',');
+
+    return response()->view('produit', ['produit' => $produit])
+        ->cookie('historique', $historique, 60 * 24 * 30);
 })->where('id', '[0-9]+');
+
+Route::post('/boutique/{boutique}/avis', [\App\Http\Controllers\AvisController::class, 'store'])
+    ->middleware('throttle:5,1')->name('boutique.avis');

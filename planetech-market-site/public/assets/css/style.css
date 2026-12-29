@@ -114,3 +114,73 @@ details.acc{background:#fff;border:1px solid var(--line);border-radius:16px;padd
 .cm:has(#cp3:target) .cm-l a[href="#cp3"]{background:#fff;font-weight:700;color:var(--or)}
 .cm:has(#cp4:target) .cm-l a[href="#cp4"]{background:#fff;font-weight:700;color:var(--or)}
 .cm:has(#cp5:target) .cm-l a[href="#cp5"]{background:#fff;font-weight:700;color:var(--or)}
+/* Conteneur large à marges réduites */
+.page-fluid {
+    max-width: 1720px;
+    margin: 0 auto;
+}
+
+/* Grille produits / cartes réutilisable sur catalogue, favoris, boutique, etc. */
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+@media (min-width: 768px) {
+    .products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 992px) {
+    .products-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+    .products-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+}
+
+/* Variante 4 colonnes max pour pages denses (ex. boutiques ou détails) */
+.products-grid--4 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+@media (min-width: 576px) { .products-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 992px) { .products-grid--4 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1400px) { .products-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Carrousel horizontal réutilisable */
+.mid-carousel-wrap {
+    position: relative;
+    min-width: 0;
+}
+.mid-carousel-track {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding: 2px;
+}
+.mid-carousel-track::-webkit-scrollbar { display: none; }
+.mid-carousel-item { flex: 0 0 100%; min-width: 0; }
+@media (min-width: 768px) { .mid-carousel-item { flex: 0 0 calc((100% - 12px) / 2); } }
+@media (min-width: 992px) { .mid-carousel-item { flex: 0 0 calc((100% - 24px) / 3); } }
+
+.mid-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid #dee2e6;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .14);
+    display: grid;
+    place-items: center;
+}
+.mid-nav-prev { left: 6px; }
+.mid-nav-next { right: 6px; }
+
+/* Sécurité anti-débordement sur toutes les vues */
+.ptm-body { overflow-x: hidden; }
+.ptm-body .table-responsive { -webkit-overflow-scrolling: touch; }
+.ptm-body img { max-width: 100%; height: auto; }
+

@@ -32,4 +32,11 @@ class Product extends Model
         'images' => 'array',
         'echantillon_autorise' => 'boolean',
     ];
+
+    public function boutique()
+{
+    return $this->hasOne(Boutique::class, 'user_id', 'user_id')
+        ->where('statut', 'actif');
+}
+
 }
