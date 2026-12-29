@@ -53,6 +53,9 @@
     <a class="logo" href="{{ route('vendeur.dashboard') }}">Planetech<span>Vendeur</span></a>
 
     <h6>Pilotage</h6>
+    <a class="n {{ request()->routeIs('vendeur.activation') ? 'on' : '' }}" href="{{ route('vendeur.activation') }}">
+        <i class="bi bi-person-check"></i>Activation de compte
+    </a>
     <a class="n {{ request()->routeIs('vendeur.dashboard') ? 'on' : '' }}" href="{{ route('vendeur.dashboard') }}">
         <i class="bi bi-speedometer2"></i>Tableau de bord
     </a>
