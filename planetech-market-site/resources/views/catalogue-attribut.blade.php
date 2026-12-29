@@ -28,8 +28,8 @@
         <a href="{{ route('catalogue') }}">Profiter</a>
     </div>
 
-    @include('partials.header')
-    @include('partials.category-menu')
+   @includeIf('partials.header')
+@includeIf('partials.category-menu')
 
     <main class="container mt-4">
         <nav class="small text-muted mb-2">

@@ -13,13 +13,20 @@ class LoginController extends Controller
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
-            'password' => ['required'],
+            'password' => ['required', 'string'],
         ]);
+
+        $credentials['email'] = mb_strtolower(trim($credentials['email']));
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
-            return redirect()->intended('/');
+            $user = $request->user();
+            $fallbackRoute = optional($user?->shop)->is_active
+                ? route('vendeur.dashboard.actif')
+                : route('vendeur.dashboard');
+
+            return redirect()->intended($fallbackRoute);
         }
 
         throw ValidationException::withMessages([

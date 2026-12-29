@@ -28,24 +28,23 @@
 
             <div class="cm-r">
                 @foreach($menuCategories as $category)
+                    @php
+                        $categorySlug = $category->slug ?: \Illuminate\Support\Str::slug($category->name);
+                    @endphp
                     <div class="cp" id="cp{{ $loop->index }}">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h4 class="fw-bold mb-0">{{ $category->name }}</h4>
-                            <a href="{{ url('/catalogue-c' . $loop->index) }}" class="small">
+                            <a href="{{ route('catalogue.categorie', $categorySlug) }}" class="small">
                                 Voir toute la catégorie
                             </a>
                         </div>
 
                         <div class="g">
                             @foreach($category->children as $subcategory)
-<<<<<<< HEAD
-                                <a href="{{ url('/catalogue-c' . $loop->parent->index . '-s' . $loop->index) }}">
-=======
                                 @php
                                     $subSlug = $subcategory->slug ?: \Illuminate\Support\Str::slug($subcategory->name);
                                 @endphp
-                                <a href="{{ route('catalogue.attribute', [$category->slug, $subSlug]) }}">
->>>>>>> bbdd863 (feat: mise à jour planetech-market-site)
+                                <a href="{{ route('catalogue.attribute', [$categorySlug, $subSlug]) }}">
                                     <span>
                                         @if($subcategory->image)
                                             <img
@@ -61,7 +60,7 @@
                                 </a>
                             @endforeach
 
-                            <a href="{{ url('/catalogue-c' . $loop->index) }}">
+                            <a href="{{ route('catalogue.categorie', $categorySlug) }}">
                                 <span><i class="bi bi-grid"></i></span>
                                 Voir tout
                             </a>
