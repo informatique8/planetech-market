@@ -1,4 +1,3 @@
-
 @php
     $categoryIcons = [
         'bi-sun',
@@ -29,17 +28,23 @@
 
             <div class="cm-r">
                 @foreach($menuCategories as $category)
+                    @php
+                        $categorySlug = $category->slug ?: \Illuminate\Support\Str::slug($category->name);
+                    @endphp
                     <div class="cp" id="cp{{ $loop->index }}">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h4 class="fw-bold mb-0">{{ $category->name }}</h4>
-                            <a href="{{ route('catalogue.categorie', $category->slug) }}" class="small">
+                            <a href="{{ route('catalogue.categorie', $categorySlug) }}" class="small">
                                 Voir toute la catégorie
                             </a>
                         </div>
 
                         <div class="g">
                             @foreach($category->children as $subcategory)
-                                <a href="{{ route('catalogue.sous_categorie', [$category->slug, $subcategory->slug]) }}">
+                                @php
+                                    $subSlug = $subcategory->slug ?: \Illuminate\Support\Str::slug($subcategory->name);
+                                @endphp
+                                <a href="{{ route('catalogue.attribute', [$categorySlug, $subSlug]) }}">
                                     <span>
                                         @if($subcategory->image)
                                             <img
@@ -55,7 +60,7 @@
                                 </a>
                             @endforeach
 
-                            <a href="{{ route('catalogue.categorie', $category->slug) }}">
+                            <a href="{{ route('catalogue.categorie', $categorySlug) }}">
                                 <span><i class="bi bi-grid"></i></span>
                                 Voir tout
                             </a>
