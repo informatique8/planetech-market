@@ -1,16 +1,20 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Vendeur\ActivationController;
+use App\Http\Controllers\Vendeur\AuthController;
 use App\Http\Controllers\Vendeur\ProductController;
 
 Route::redirect('/', '/vendeur/connexion');
 
 Route::prefix('vendeur')->name('vendeur.')->group(function () {
     Route::view('/dashboard', 'vendeur.dashboard')->name('dashboard');
+
     Route::middleware('auth')->group(function () {
-    Route::get('/activation', [\App\Http\Controllers\Vendeur\ActivationController::class, 'show'])->name('activation');
-    Route::post('/activation', [\App\Http\Controllers\Vendeur\ActivationController::class, 'store'])->name('activation.store');
-});
+        Route::get('/activation', [ActivationController::class, 'show'])->name('activation');
+        Route::post('/activation', [ActivationController::class, 'store'])->name('activation.store');
+    });
+
     Route::get('/catalogue', [ProductController::class, 'index'])->name('catalogue');
     Route::get('/produit-edit', [ProductController::class, 'create'])->name('produit-edit');
     Route::post('/produits', [ProductController::class, 'store'])->name('produits.store');
@@ -27,5 +31,5 @@ Route::prefix('vendeur')->name('vendeur.')->group(function () {
 });
 
 Route::view('/vendeur/connexion', 'vendeur.connexion')->name('vendeur.connexion');
-Route::post('/vendeur/connexion', [\App\Http\Controllers\Vendeur\AuthController::class, 'connecter'])
+Route::post('/vendeur/connexion', [AuthController::class, 'connecter'])
     ->middleware('throttle:5,1');

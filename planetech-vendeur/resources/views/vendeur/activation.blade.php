@@ -17,13 +17,17 @@
 
 @php
     $etape = $boutique->etape();
-    $pill = [
-        'brouillon'  => 'Dossier à envoyer',
-        'en_attente' => 'En attente de contrôle',
-        'rejete'     => 'Dossier rejeté',
-        'valide'     => 'Dossier validé',
-        'actif'      => 'Boutique active',
-    ][$boutique->statut];
+    $pills = [
+        'brouillon'          => ['label' => 'Dossier à envoyer',      'class' => 'p-w'],
+        'en_attente'         => ['label' => 'En attente de contrôle', 'class' => 'p-w'],
+        'rejete'             => ['label' => 'Dossier rejeté',         'class' => 'p-b'],
+        'suspendu'           => ['label' => 'Boutique suspendue',      'class' => 'p-b'],
+        'valide'             => ['label' => 'Dossier validé',         'class' => 'p-i'],
+        'activation_a_payer' => ['label' => 'Activation à payer',     'class' => 'p-i'],
+        'actif'              => ['label' => 'Boutique active',        'class' => 'p-g'],
+    ];
+    $pill = $pills[$boutique->statut] ?? ['label' => $boutique->statut, 'class' => 'p-w'];
+    $estValidePourPaiement = in_array($boutique->statut, ['valide', 'activation_a_payer'], true);
 @endphp
 
     <div class="shell">
@@ -83,8 +87,8 @@
 
                     <summary>2. Déposer mon dossier légal</summary>
 
-                    @if ($boutique->statut === 'rejete')
-                        <div class="alert alert-warning mt-3 mb-0">Motif du rejet : {{ $boutique->motif_rejet }}</div>
+                    @if (in_array($boutique->statut, ['rejete', 'suspendu'], true) && $boutique->motif_rejet)
+                        <div class="alert alert-warning mt-3 mb-0">Motif : {{ $boutique->motif_rejet }}</div>
                     @endif
 
                     <form class="mt-3" method="POST" action="{{ route('vendeur.activation.store') }}" enctype="multipart/form-data">
@@ -164,9 +168,11 @@
                     <summary>3. Validation par Planetech</summary>
 
                     <p class="mt-3 mb-0">
-                        Statut : <span class="pill p-w">{{ $pill }}</span>
+                        Statut : <span class="pill {{ $pill['class'] }}">{{ $pill['label'] }}</span>
                         @if ($boutique->statut === 'en_attente')
                             Vous recevrez un e-mail dès la validation de votre dossier.
+                        @elseif ($estValidePourPaiement)
+                            Votre dossier est validé. Vous pouvez passer au paiement des frais d'activation.
                         @endif
                     </p>
 
@@ -179,7 +185,7 @@
                     <p class="text-muted mt-3 mb-0">
                         @if ($boutique->statut === 'actif')
                             Frais d'activation réglés.
-                        @elseif ($boutique->statut === 'valide')
+                        @elseif ($estValidePourPaiement)
                             Dossier validé. Le paiement en ligne sera bientôt disponible.
                         @else
                             Disponible après validation du dossier.

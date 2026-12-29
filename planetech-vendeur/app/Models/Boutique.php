@@ -17,11 +17,21 @@ class Boutique extends Model
 
     public function modifiable(): bool
     {
-        return in_array($this->statut, ['brouillon', 'rejete']);
+        return in_array($this->statut, ['brouillon', 'rejete'], true);
     }
 
     public function etape(): int
     {
-        return ['brouillon' => 2, 'rejete' => 2, 'en_attente' => 3, 'valide' => 4, 'actif' => 5][$this->statut];
+        $etapes = [
+            'brouillon'          => 2,
+            'rejete'             => 2,
+            'suspendu'           => 2,
+            'en_attente'         => 3,
+            'valide'             => 4,
+            'activation_a_payer' => 4,
+            'actif'              => 5,
+        ];
+
+        return $etapes[$this->statut] ?? 1;
     }
 }
