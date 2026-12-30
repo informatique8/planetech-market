@@ -48,21 +48,33 @@
     }
 
     @media (min-width: 992px) {
-    .shell .sb {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 272px;
-        height: 100vh;
-        overflow-y: auto;
-        z-index: 100;
-    }
+        .shell .sb {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 272px;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
 
-    .shell .main {
-        grid-column: 2;
+        .shell .main {
+            grid-column: 2;
+        }
     }
-}
 </style>
+
+@php
+    $unreadChatCount = 0;
+    if (auth()->check()) {
+        $boutiqueIds = \App\Models\Boutique::where('user_id', auth()->id())->pluck('id');
+        if ($boutiqueIds->isNotEmpty()) {
+            $unreadChatCount = \App\Models\Message::whereIn('conversation_id', function ($q) use ($boutiqueIds) {
+                $q->select('id')->from('conversations')->whereIn('boutique_id', $boutiqueIds);
+            })->where('sender_id', '!=', auth()->id())->whereNull('read_at')->count();
+        }
+    }
+@endphp
 
 <aside class="sb">
 
@@ -79,7 +91,7 @@
         <i class="bi bi-receipt"></i>Commandes @if ($n = \App\Models\Commande::where('vendeur_id', auth()->id())->where('statut', 'nouvelle')->count())<span class="bd">{{ $n }}</span>@endif
     </a>
     <a class="n {{ request()->routeIs('vendeur.devis') ? 'on' : '' }}" href="{{ route('vendeur.devis') }}">
-        <i class="bi bi-chat-dots"></i>Devis & messages<span class="bd">3</span>
+        <i class="bi bi-chat-dots"></i>Devis & messages @if($unreadChatCount > 0)<span class="bd">{{ $unreadChatCount }}</span>@endif
     </a>
 
     <h6>Boutique</h6>

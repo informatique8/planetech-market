@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Vendeur\ActivationController;
 use App\Http\Controllers\Vendeur\ProductController;
+use App\Http\Controllers\Vendeur\MessageController;
 
 Route::redirect('/', '/vendeur/activation');
 
@@ -22,6 +23,11 @@ Route::prefix('vendeur')->name('vendeur.')->group(function () {
         Route::post('/profil', [\App\Http\Controllers\Vendeur\ProfilController::class, 'update'])->name('profil.update');
         Route::get('/logistique', [\App\Http\Controllers\Vendeur\LogistiqueController::class, 'show'])->name('logistique');
         Route::post('/logistique', [\App\Http\Controllers\Vendeur\LogistiqueController::class, 'update'])->name('logistique.update');
+
+        // Devis & messages (DB partagée avec planetech-market-site)
+        Route::get('/devis', [MessageController::class, 'index'])->name('devis');
+        Route::get('/devis/{conversation}/messages', [MessageController::class, 'messages'])->name('devis.messages');
+        Route::post('/devis/messages', [MessageController::class, 'store'])->name('devis.messages.store');
     });
 
     Route::view('/dashboard', 'vendeur.dashboard')->name('dashboard');
@@ -33,8 +39,6 @@ Route::prefix('vendeur')->name('vendeur.')->group(function () {
     Route::get('/commandes', [\App\Http\Controllers\Vendeur\CommandeController::class, 'index'])->name('commandes');
     Route::get('/commande-detail/{commande?}', [\App\Http\Controllers\Vendeur\CommandeController::class, 'show'])->name('commande-detail');
     Route::post('/commandes/{commande}/statut', [\App\Http\Controllers\Vendeur\CommandeController::class, 'avancer'])->name('commande.avancer');
-    Route::view('/devis', 'vendeur.devis')->name('devis');
     Route::view('/portefeuille', 'vendeur.portefeuille')->name('portefeuille');
     Route::view('/litiges', 'vendeur.litiges')->name('litiges');
 });
-

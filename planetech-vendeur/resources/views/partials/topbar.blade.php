@@ -1,6 +1,15 @@
 @php
     $vendeur = auth()->user();
     $visible = $vendeur && \App\Models\Boutique::where('user_id', $vendeur->id)->where('statut', 'actif')->exists();
+    $unreadChatCount = $unreadChatCount ?? 0;
+    if ($vendeur && ! isset($boutiqueIds)) {
+        $boutiqueIds = \App\Models\Boutique::where('user_id', $vendeur->id)->pluck('id');
+        if ($boutiqueIds->isNotEmpty()) {
+            $unreadChatCount = \App\Models\Message::whereIn('conversation_id', function ($q) use ($boutiqueIds) {
+                $q->select('id')->from('conversations')->whereIn('boutique_id', $boutiqueIds);
+            })->where('sender_id', '!=', $vendeur->id)->whereNull('read_at')->count();
+        }
+    }
 @endphp
 
 <div class="top">
@@ -17,6 +26,11 @@
 
         <a href="{{ route('vendeur.devis') }}" class="position-relative text-dark fs-5">
             <i class="bi bi-bell"></i>
+            @if($unreadChatCount > 0)
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:.65rem;">
+                    {{ $unreadChatCount }}
+                </span>
+            @endif
         </a>
 
         <span class="d-flex align-items-center gap-2">
