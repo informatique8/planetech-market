@@ -37,7 +37,14 @@
                 <div class="d-none d-xl-flex align-items-center gap-2 small text-nowrap pe-2 border-end">
                     <span class="lh-1">
                         <span class="text-muted" style="font-size:.72rem;">Livrer à</span><br>
-                        <b>🇧🇯 BJ</b>
+                        <span class="d-inline-flex align-items-center gap-1 fw-bold">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2" width="18" height="12" class="rounded-1 border border-secondary-subtle flex-shrink-0" aria-label="Drapeau du Bénin">
+                                <rect width="3" height="2" fill="#E8112D"/>
+                                <rect width="3" height="1" fill="#FCD116"/>
+                                <rect width="1.2" height="2" fill="#008751"/>
+                            </svg>
+                            BJ
+                        </span>
                     </span>
                     <span class="badge rounded-pill text-bg-light border fw-semibold">FR · XOF</span>
                 </div>
@@ -55,9 +62,9 @@
                 </a>
 
                 @auth
-                    <a href="{{ route('vendeur.dashboard') }}" class="hicon d-inline-flex flex-column align-items-center text-decoration-none small px-1">
-                        <i class="bi bi-speedometer2 fs-5 lh-1"></i>
-                        <span class="d-none d-sm-inline mt-1" style="font-size:.72rem;">Espace</span>
+                    <a href="{{ route('connexion') }}" class="hicon d-inline-flex flex-column align-items-center text-decoration-none small px-1">
+                        <i class="bi bi-person-circle fs-5 lh-1"></i>
+                        <span class="d-none d-sm-inline mt-1" style="font-size:.72rem;">Connexion</span>
                     </a>
                 @else
                     <a href="{{ route('connexion') }}" class="hicon d-inline-flex flex-column align-items-center text-decoration-none small px-1">
