@@ -37,9 +37,11 @@
   </a>
 
   <h6>Opérations</h6>
-  <a class="n {{ request()->routeIs('admin.logistique') ? 'on' : '' }}" href="{{ route('admin.logistique') }}">
+  
+  {{-- <a class="n {{ request()->routeIs('admin.logistique') ? 'on' : '' }}" href="{{ route('admin.logistique') }}">
     <i class="bi bi-truck"></i><span>Logistique globale</span>
-  </a>
+  </a> --}}
+  
   <a class="n {{ request()->routeIs('admin.litiges', 'admin.litige.detail') ? 'on' : '' }}" href="{{ route('admin.litiges') }}">
     <i class="bi bi-shield-exclamation"></i><span>Litiges</span><span class="bd">3</span>
   </a>
