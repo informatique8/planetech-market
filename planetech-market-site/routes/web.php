@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -52,9 +53,15 @@ Route::get('/boutique-v{n}', function ($n) {
     return view("boutique-v$n");
 })->where('n', '[1-6]');
 
-Route::get('/chat-v{n}', function ($n) {
-    return view("chat-v$n");
-})->where('n', '[1-6]');
+Route::middleware('auth')->group(function () {
+    Route::get('/chat', [ChatController::class, 'index'])->name('chat');
+    Route::get('/chat/{conversation}/messages', [ChatController::class, 'messages'])->name('chat.messages');
+    Route::post('/chat/messages', [ChatController::class, 'store'])->name('chat.messages.store');
+
+    Route::get('/chat-v{n}', function ($n) {
+        return redirect()->route('chat', ['conversation' => $n]);
+    })->where('n', '[1-6]');
+});
 
 // ---------- Catalogue & filtrage ----------
 Route::get('/catalogue', [CategoryController::class, 'index'])
@@ -81,8 +88,8 @@ Route::get('/produit-{id}', function ($id) {
 Route::post('/boutique/{boutique}/avis', [\App\Http\Controllers\AvisController::class, 'store'])
     ->middleware('throttle:5,1')->name('boutique.avis');
 
-    // ---------- Panier et commande ----------
-    Route::controller(\App\Http\Controllers\PanierController::class)->group(function () {
+// ---------- Panier et commande ----------
+Route::controller(\App\Http\Controllers\PanierController::class)->group(function () {
     Route::get('/panier', 'voir')->name('panier');
     Route::post('/panier/ajouter/{produit}', 'ajouter')->name('panier.ajouter');
     Route::post('/panier/livraison', 'livraison')->name('panier.livraison');

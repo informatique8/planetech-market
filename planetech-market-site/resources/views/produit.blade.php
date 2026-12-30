@@ -139,7 +139,9 @@
                         </div>
                     </form>
 
-                    <a href="{{ url('/chat-v1') }}" class="btn btn-outline-primary mt-3">Demander un devis / Négocier</a>
+                    <a href="{{ route('chat', ['produit' => $produit->id]) }}" class="btn btn-outline-primary mt-3">
+                        <i class="bi bi-chat-dots"></i> Demander un devis / Négocier
+                    </a>
 
                     <div class="trust mt-3 small">
                         <i class="bi bi-shield-check"></i>
