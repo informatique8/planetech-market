@@ -68,6 +68,9 @@ Route::get('/catalogue', [CategoryController::class, 'index'])
     ->middleware(\App\Http\Middleware\EnregistrerRecherche::class)
     ->name('catalogue');
 
+Route::post('/catalogue/recherche', [CategoryController::class, 'recherche'])
+    ->name('catalogue.recherche');
+
 Route::get('/catalogue/{slug}', [CategoryController::class, 'index'])
     ->name('catalogue.categorie');
 
