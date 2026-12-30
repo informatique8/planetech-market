@@ -1,4 +1,5 @@
 @php
+    $currentCategory = $currentCategory ?? null;
     $pageTitle = $currentCategory?->name ?? 'Catalogue général';
     $activeSlug = $currentCategory?->slug ?? request('categorie');
 
@@ -6,6 +7,11 @@
         ->filter(fn ($cat) => filled($cat->name) && mb_strlen(trim($cat->name)) > 2)
         ->unique(fn ($cat) => \Illuminate\Support\Str::lower(trim($cat->slug ?: $cat->name)))
         ->values();
+
+    $productsCollection = $products ?? collect();
+    $totalProducts = method_exists($productsCollection, 'total')
+        ? $productsCollection->total()
+        : $productsCollection->count();
 @endphp
 
 <!DOCTYPE html>
@@ -20,30 +26,16 @@
     <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
     <style>
         .page-fluid {
-            max-width: 1720px;
+            max-width: 1440px;
             margin-left: auto;
             margin-right: auto;
+            padding-left: 20px !important;
+            padding-right: 20px !important;
         }
-
-        .ptm-body .page-fluid.container-fluid {
-            max-width: 1720px;
-            margin-left: auto;
-            margin-right: auto;
-            padding-left: 12px !important;
-            padding-right: 12px !important;
-        }
-
-        @media (min-width: 768px) {
-            .ptm-body .page-fluid.container-fluid {
-                padding-left: 16px !important;
-                padding-right: 16px !important;
-            }
-        }
-
-        @media (min-width: 1400px) {
-            .ptm-body .page-fluid.container-fluid {
-                padding-left: 24px !important;
-                padding-right: 24px !important;
+        @media (max-width: 767.98px) {
+            .page-fluid {
+                padding-left: 12px !important;
+                padding-right: 12px !important;
             }
         }
 
@@ -69,7 +61,7 @@
         @media (min-width: 1200px) {
             .products-grid {
                 grid-template-columns: repeat(6, minmax(0, 1fr));
-                gap: 14px;
+                gap: 12px;
             }
         }
 
@@ -108,6 +100,14 @@
             align-items: center;
             justify-content: center;
         }
+        .ph-fallback {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            font-size: 2rem;
+        }
     </style>
 </head>
 <body class="ptm-body">
@@ -119,7 +119,7 @@
     @include('partials.header')
     @include('partials.category-menu')
 
-    <main class="container-fluid page-fluid mt-4 px-2 px-md-3 px-xxl-4">
+    <main class="container-fluid page-fluid mt-4">
         <nav class="small text-muted mb-2">
             <a href="{{ route('accueil') }}">Accueil</a>
             › <a href="{{ route('catalogue') }}">Catalogue</a>
@@ -132,7 +132,7 @@
             <div>
                 <h3 class="fw-bold mb-0">
                     {{ $pageTitle }}
-                    <small class="text-muted fs-6">{{ $products->total() }} produit(s)</small>
+                    <small class="text-muted fs-6">{{ $totalProducts }} produit(s)</small>
                 </h3>
                 @if(request('q'))
                     <div class="small text-muted mt-1">
@@ -150,9 +150,9 @@
             <div class="d-flex flex-column flex-md-row align-items-md-center gap-2 mb-3">
                 <div class="cat-bar flex-grow-1">
                     <button type="button"
+                            id="catPrev"
                             class="btn btn-sm btn-out-or cat-nav-btn"
-                            aria-label="Défiler vers la gauche"
-                            onclick="document.getElementById('catStrip').scrollBy({ left: -260, behavior: 'smooth' })">
+                            aria-label="Défiler vers la gauche">
                         <i class="bi bi-chevron-left"></i>
                     </button>
 
@@ -174,9 +174,9 @@
                     </div>
 
                     <button type="button"
+                            id="catNext"
                             class="btn btn-sm btn-out-or cat-nav-btn"
-                            aria-label="Défiler vers la droite"
-                            onclick="document.getElementById('catStrip').scrollBy({ left: 260, behavior: 'smooth' })">
+                            aria-label="Défiler vers la droite">
                         <i class="bi bi-chevron-right"></i>
                     </button>
                 </div>
@@ -200,9 +200,9 @@
             </div>
         @endif
 
-        @if($products->isNotEmpty())
+        @if($productsCollection->isNotEmpty())
             <div class="products-grid">
-                @foreach($products as $produit)
+                @foreach($productsCollection as $produit)
                     @php
                         $prix = collect($produit->prix_degressifs ?? [])->pluck('prix')->filter(fn ($v) => is_numeric($v));
                         $format = fn ($v) => number_format((float) $v, 0, ',', ' ');
@@ -223,7 +223,7 @@
                                 @if($image)
                                     <img src="{{ $image }}" alt="{{ $produit->nom }}" loading="lazy" class="w-100 h-100" style="object-fit:cover">
                                 @else
-                                    📦
+                                    <span class="ph-fallback">📦</span>
                                 @endif
                             </div>
                         </a>
@@ -255,11 +255,11 @@
 
                             <div class="mt-auto d-grid gap-2">
                                 <form method="POST" action="{{ route('panier.ajouter', $produit->id) }}" class="d-grid">
-    @csrf
-    <button type="submit" class="btn btn-out-or btn-sm">
-        <i class="bi bi-cart-plus"></i> Ajouter au panier
-    </button>
-</form>
+                                    @csrf
+                                    <button type="submit" class="btn btn-out-or btn-sm">
+                                        <i class="bi bi-cart-plus"></i> Ajouter au panier
+                                    </button>
+                                </form>
                                 <a class="btn btn-mint btn-sm" href="{{ url('/chat-v1') }}">
                                     <i class="bi bi-chat-dots"></i> Discuter avec le vendeur
                                 </a>
@@ -283,32 +283,41 @@
             </div>
         @endif
 
-        <div class="mt-4 d-flex justify-content-center">
-            {{ $products->links() }}
-        </div>
+        @if(method_exists($productsCollection, 'links'))
+            <div class="mt-4 d-flex justify-content-center">
+                {{ $productsCollection->links() }}
+            </div>
+        @endif
     </main>
 
-    <footer class="mt-5 py-4">
-        <div class="container-fluid page-fluid px-2 px-md-3 px-xxl-4 small d-flex flex-wrap justify-content-between gap-3">
-            <div>
-                <b class="text-white">Planetech Market</b><br>
-                Cotonou, Bénin
-            </div>
-            <div>
-                <a href="{{ route('accueil') }}">Accueil</a><br>
-                <a href="{{ route('catalogue') }}">Catalogue</a><br>
-                <a href="{{ route('boutiques') }}">Boutiques vérifiées</a><br>
-                <a href="{{ route('panier') }}">Panier</a>
-            </div>
-            <div>
-                <a href="{{ route('connexion') }}">Connexion</a><br>
-                <a href="{{ route('inscription') }}">Inscription gratuite</a>
-            </div>
-            <div>
-                Votre argent est bloqué<br>
-                jusqu'à la réception.
-            </div>
-        </div>
-    </footer>
+   @include('partials.footer')
+   
+
+    <script>
+        (() => {
+            const strip = document.getElementById('catStrip');
+            const prev = document.getElementById('catPrev');
+            const next = document.getElementById('catNext');
+            if (!strip) return;
+
+            const syncButtons = () => {
+                const maxScroll = strip.scrollWidth - strip.clientWidth;
+                if (prev) prev.disabled = strip.scrollLeft <= 2;
+                if (next) next.disabled = maxScroll <= 2 || strip.scrollLeft >= maxScroll - 2;
+            };
+
+            prev?.addEventListener('click', () => {
+                strip.scrollBy({ left: -260, behavior: 'smooth' });
+            });
+
+            next?.addEventListener('click', () => {
+                strip.scrollBy({ left: 260, behavior: 'smooth' });
+            });
+
+            strip.addEventListener('scroll', syncButtons, { passive: true });
+            window.addEventListener('resize', syncButtons);
+            syncButtons();
+        })();
+    </script>
 </body>
 </html>

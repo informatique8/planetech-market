@@ -11,9 +11,27 @@
     <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
 
     <style>
+        /* Marges & largeur style Alibaba */
         .page-fluid {
-            max-width: 1720px;
+            max-width: 1440px;
             margin: 0 auto;
+            padding-left: 20px !important;
+            padding-right: 20px !important;
+        }
+        @media (max-width: 767.98px) {
+            .page-fluid {
+                padding-left: 12px !important;
+                padding-right: 12px !important;
+            }
+        }
+
+        /* Bandeau de réassurance collé au bloc catégories */
+        .trust-bar {
+            background: #fff;
+            border: 1px solid #ebedf0;
+            border-radius: 12px 12px 0 0;
+            border-bottom: 0;
+            padding: 12px 18px;
         }
 
         /* Grille produits : 2 (mobile) -> 3 (md) -> 4 (lg/xl) -> 6 (xxl) */
@@ -29,7 +47,102 @@
             .products-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         }
         @media (min-width: 1200px) {
-            .products-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+            .products-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+        }
+
+        /* Ligne Catégories + Carrousel 3 cartes + Bannière : hauteur égale & sans scrollbar */
+        .showcase-row {
+            --showcase-h: 356px;
+            --bs-gutter-x: 12px;
+            --bs-gutter-y: 12px;
+        }
+        @media (max-width: 991.98px) {
+            .showcase-row { --showcase-h: auto; }
+        }
+
+        .showcase-row .hc.scrl {
+            height: var(--showcase-h);
+            overflow: hidden !important;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            display: flex;
+            flex-direction: column;
+            border-radius: 0 0 0 12px;
+            padding: 16px;
+        }
+        .showcase-row .hc.scrl::-webkit-scrollbar {
+            display: none;
+        }
+        .showcase-row .cat-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+        .showcase-row .cr {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 7px 8px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: inherit;
+        }
+        .showcase-row .cr:hover {
+            background: #f6f7f9;
+        }
+        .showcase-row .cr-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+        .showcase-row .cr-label {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .showcase-row .cr-arrow {
+            flex-shrink: 0;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        .showcase-row .hc.scrl .btn {
+            margin-top: 10px !important;
+            flex-shrink: 0;
+        }
+
+        .showcase-row .mid-carousel-wrap,
+        .showcase-row .mid-carousel-track,
+        .showcase-row .mid-carousel-item,
+        .showcase-row .mid-carousel-item .hc {
+            height: var(--showcase-h);
+        }
+        .showcase-row .mid-carousel-item .hc {
+            display: flex;
+            flex-direction: column;
+        }
+        .showcase-row .mid-carousel-item .ft {
+            flex: 1 1 auto;
+            height: auto !important;
+            min-height: 0;
+            position: relative;
+            overflow: hidden;
+            font-size: 2rem;
+        }
+        .showcase-row .mid-carousel-item .ft img {
+            font-size: 0.85rem;
+        }
+
+        .showcase-row .banner {
+            height: var(--showcase-h);
+            border-radius: 0 0 12px 0;
         }
 
         /* Carrousel des 3 colonnes du milieu (jusqu'à 20 cartes) */
@@ -43,7 +156,8 @@
             overflow-x: auto;
             scroll-behavior: smooth;
             scrollbar-width: none;
-            padding: 2px;
+            -ms-overflow-style: none;
+            padding: 0;
         }
         .mid-carousel-track::-webkit-scrollbar {
             display: none;
@@ -88,7 +202,7 @@
     @include('partials.category-menu')
 
     <section class="hero-bg">
-        <div class="container-fluid page-fluid px-2 px-md-3 px-xxl-4 text-center">
+        <div class="container-fluid page-fluid text-center">
             <div class="tabs-s">
                 <a class="on" href="{{ route('catalogue') }}">Produits</a>
                 <a href="{{ route('boutiques') }}">Boutiques</a>
@@ -128,8 +242,8 @@
         </div>
     </section>
 
-    <main class="container-fluid page-fluid px-2 px-md-3 px-xxl-4">
-        <div class="box mb-3">
+    <main class="container-fluid page-fluid">
+        <div class="trust-bar">
             <div class="strip">
                 <div>
                     <i class="bi bi-patch-check-fill"></i>
@@ -210,39 +324,41 @@
             $midItems = $midItems->take(20)->values();
         @endphp
 
-        <div class="row g-3">
-            <div class="col-lg-3 col-xxl-2">
+        <div class="row showcase-row align-items-stretch">
+            <div class="col-lg-3">
                 <div class="hc scrl">
-                    <h6>Catégories pour vous</h6>
+                    <h6 class="fw-bold mb-2">Catégories pour vous</h6>
 
-                    @forelse($sidebarCategories as $index => $cat)
-                        <a class="cr" href="#cp{{ $index }}">
-                            <span class="d-flex align-items-center gap-3">
-                                <span class="ic">
-                                    @if($cat->image_url)
-                                        <img src="{{ $cat->image_url }}"
-                                             alt="{{ $cat->name }}"
-                                             class="rounded-circle object-fit-cover"
-                                             style="width: 22px; height: 22px;">
-                                    @else
-                                        <i class="bi bi-grid"></i>
-                                    @endif
+                    <div class="cat-list">
+                        @forelse($sidebarCategories as $index => $cat)
+                            <a class="cr" href="#cp{{ $index }}">
+                                <span class="cr-left">
+                                    <span class="ic flex-shrink-0">
+                                        @if($cat->image_url)
+                                            <img src="{{ $cat->image_url }}"
+                                                 alt="{{ $cat->name }}"
+                                                 class="rounded-circle object-fit-cover"
+                                                 style="width: 24px; height: 24px;">
+                                        @else
+                                            <i class="bi bi-grid"></i>
+                                        @endif
+                                    </span>
+                                    <span class="cr-label">{{ $cat->name }}</span>
                                 </span>
-                                <span class="text-truncate">{{ $cat->name }}</span>
-                            </span>
-                            <i class="bi bi-chevron-right text-muted"></i>
-                        </a>
-                    @empty
-                        <div class="small text-muted py-2">Aucune catégorie disponible.</div>
-                    @endforelse
+                                <i class="bi bi-chevron-right cr-arrow"></i>
+                            </a>
+                        @empty
+                            <div class="small text-muted py-2">Aucune catégorie disponible.</div>
+                        @endforelse
+                    </div>
 
-                    <a href="#categories" class="btn btn-sm btn-out-or w-100 mt-2">
+                    <a href="#categories" class="btn btn-sm btn-out-or w-100">
                         Tout voir
                     </a>
                 </div>
             </div>
 
-            <div class="col-lg-6 col-xxl-8 mid-carousel-wrap">
+            <div class="col-lg-6 mid-carousel-wrap">
                 <button type="button" class="mid-nav-btn mid-nav-prev" id="midPrev" aria-label="Précédent">
                     <i class="bi bi-chevron-left"></i>
                 </button>
@@ -258,7 +374,7 @@
                                     @if($img)
                                         <img src="{{ $img }}" alt="{{ $item['titre'] }}" class="w-100 h-100 object-fit-cover rounded">
                                     @else
-                                        📦
+                                        <span>📦</span>
                                     @endif
                                 </a>
                             </div>
@@ -271,7 +387,7 @@
                 </button>
             </div>
 
-            <div class="col-lg-3 col-xxl-2">
+            <div class="col-lg-3">
                 <div class="banner h-100">
                     <div>
                         <small>Sélection pour votre activité</small>
@@ -348,11 +464,11 @@
 
                         <div class="mt-auto d-grid gap-2">
                             <form method="POST" action="{{ route('panier.ajouter', $produit->id) }}" class="d-grid">
-    @csrf
-    <button type="submit" class="btn btn-out-or btn-sm">
-        <i class="bi bi-cart-plus"></i> Ajouter au panier
-    </button>
-</form>
+                                @csrf
+                                <button type="submit" class="btn btn-out-or btn-sm">
+                                    <i class="bi bi-cart-plus"></i> Ajouter au panier
+                                </button>
+                            </form>
                             <a class="btn btn-mint btn-sm" href="{{ url('/chat-v1') }}">
                                 <i class="bi bi-chat-dots"></i> Discuter avec le vendeur
                             </a>
@@ -389,31 +505,7 @@
         </div>
     </main>
 
-    <footer class="mt-5 py-4">
-        <div class="container-fluid page-fluid px-2 px-md-3 px-xxl-4 small d-flex flex-wrap justify-content-between gap-3">
-            <div>
-                <b class="text-white">Planetech Market</b><br>
-                Cotonou, Bénin
-            </div>
-
-            <div>
-                <a href="{{ route('accueil') }}">Accueil</a><br>
-                <a href="{{ route('catalogue') }}">Catalogue</a><br>
-                <a href="{{ route('boutiques') }}">Boutiques vérifiées</a><br>
-                <a href="{{ route('panier') }}">Panier</a>
-            </div>
-
-            <div>
-                <a href="{{ route('connexion') }}">Connexion</a><br>
-                <a href="{{ route('inscription') }}">Inscription gratuite</a>
-            </div>
-
-            <div>
-                Votre argent est bloqué<br>
-                jusqu'à la réception.
-            </div>
-        </div>
-    </footer>
+    @include('partials.footer')
 
     <script>
         (() => {

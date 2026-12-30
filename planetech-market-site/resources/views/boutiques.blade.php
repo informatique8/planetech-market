@@ -10,30 +10,17 @@
     <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
     <style>
         .page-fluid {
-            max-width: 1720px;
+            max-width: 1440px;
             margin-left: auto;
             margin-right: auto;
+            padding-left: 20px !important;
+            padding-right: 20px !important;
         }
 
-        .ptm-body .page-fluid.container-fluid {
-            max-width: 1720px;
-            margin-left: auto;
-            margin-right: auto;
-            padding-left: 12px !important;
-            padding-right: 12px !important;
-        }
-
-        @media (min-width: 768px) {
-            .ptm-body .page-fluid.container-fluid {
-                padding-left: 16px !important;
-                padding-right: 16px !important;
-            }
-        }
-
-        @media (min-width: 1400px) {
-            .ptm-body .page-fluid.container-fluid {
-                padding-left: 24px !important;
-                padding-right: 24px !important;
+        @media (max-width: 767.98px) {
+            .page-fluid {
+                padding-left: 12px !important;
+                padding-right: 12px !important;
             }
         }
 
@@ -51,7 +38,12 @@
     @include('partials.header')
     @include('partials.category-menu')
 
-    <main class="container-fluid page-fluid mt-4 px-2 px-md-3 px-xxl-4">
+    <main class="container-fluid page-fluid mt-4">
+        <nav class="small text-muted mb-2">
+            <a href="{{ route('accueil') }}">Accueil</a>
+            › Boutiques vérifiées
+        </nav>
+
         <h3 class="fw-bold mb-3">Boutiques vérifiées</h3>
 
         <div class="row g-3">
@@ -62,7 +54,11 @@
             @endforelse
         </div>
 
-        <div class="mt-4 d-flex justify-content-center">{{ $boutiques->links('pagination::bootstrap-5') }}</div>
+        @if(method_exists($boutiques, 'links'))
+            <div class="mt-4 d-flex justify-content-center">
+                {{ $boutiques->links('pagination::bootstrap-5') }}
+            </div>
+        @endif
     </main>
 
     @include('partials.footer')
