@@ -19,48 +19,69 @@
             max-width: 1720px;
             margin-left: auto;
             margin-right: auto;
-            padding-left: 12px !important;
-            padding-right: 12px !important;
+            padding-left: 16px !important;
+            padding-right: 16px !important;
+            margin-top: 28px !important;
+            margin-bottom: 48px !important;
         }
 
         @media (min-width: 768px) {
             .ptm-body .page-fluid.container-fluid {
-                padding-left: 16px !important;
-                padding-right: 16px !important;
+                padding-left: 28px !important;
+                padding-right: 28px !important;
+                margin-top: 32px !important;
+                margin-bottom: 56px !important;
             }
         }
 
         @media (min-width: 1400px) {
             .ptm-body .page-fluid.container-fluid {
-                padding-left: 24px !important;
-                padding-right: 24px !important;
+                padding-left: 44px !important;
+                padding-right: 44px !important;
             }
+        }
+
+        .boutique-bloc {
+            padding: 20px 22px;
+            margin-bottom: 24px !important;
+        }
+
+        .section-spacing {
+            margin-top: 32px;
+            margin-bottom: 20px;
         }
 
         /* Grille produits : 2 (mobile) -> 3 (md) -> 4 (lg) -> 6 (xxl / desktop large) */
         .products-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
+            gap: 16px;
+            margin-bottom: 40px;
         }
 
         @media (min-width: 768px) {
             .products-grid {
                 grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 18px;
             }
         }
 
         @media (min-width: 992px) {
             .products-grid {
                 grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 20px;
             }
         }
 
         @media (min-width: 1200px) {
             .products-grid {
                 grid-template-columns: repeat(6, minmax(0, 1fr));
-                gap: 14px;
+                gap: 20px;
             }
+        }
+
+        .card-p .card-body-p {
+            padding: 16px !important;
         }
     </style>
 </head>
@@ -73,12 +94,12 @@
     @include('partials.header')
     @include('partials.category-menu')
 
-    <main class="container-fluid page-fluid mt-4 px-2 px-md-3 px-xxl-4">
+    <main class="container-fluid page-fluid">
         @if (session('avis_ok'))
-            <div class="alert alert-success">{{ session('avis_ok') }}</div>
+            <div class="alert alert-success mb-4">{{ session('avis_ok') }}</div>
         @endif
 
-        <div class="hc mb-4 d-flex gap-3 flex-wrap align-items-center">
+        <div class="hc boutique-bloc d-flex gap-4 flex-wrap align-items-center">
             <img src="{{ \App\Models\Boutique::fichier($boutique->logo) }}" alt="{{ $boutique->nom }}" class="rounded-circle"
                  style="width:72px;height:72px;object-fit:cover">
             <div class="flex-grow-1 min-w-0">
@@ -90,24 +111,26 @@
                 </div>
             </div>
 
-            <button type="button" class="btn btn-or" onclick="document.getElementById('fenetreAvis').showModal()">
-                <i class="bi bi-star"></i> Laisser un avis
-            </button>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-or" onclick="document.getElementById('fenetreAvis').showModal()">
+                    <i class="bi bi-star"></i> Laisser un avis
+                </button>
 
-            <a href="{{ route('boutiques') }}" class="btn btn-out-or">
-                <i class="bi bi-arrow-left"></i> Toutes les boutiques
-            </a>
+                <a href="{{ route('boutiques') }}" class="btn btn-out-or">
+                    <i class="bi bi-arrow-left"></i> Toutes les boutiques
+                </a>
+            </div>
         </div>
 
-        <div class="hc mb-4" style="height:auto">
-            <div class="meta mb-1"><i class="bi bi-shop-window"></i> <b>Adresse :</b> {{ $boutique->adresse }}</div>
+        <div class="hc boutique-bloc" style="height:auto">
+            <div class="meta mb-2"><i class="bi bi-shop-window"></i> <b>Adresse :</b> {{ $boutique->adresse }}</div>
             <div class="meta mb-1"><i class="bi bi-signpost-2"></i> <b>Repère :</b> {{ $boutique->repere }}</div>
             @if ($boutique->presentation)
-                <p class="mb-0 mt-2" style="white-space:pre-line">{{ $boutique->presentation }}</p>
+                <p class="mb-0 mt-3" style="white-space:pre-line">{{ $boutique->presentation }}</p>
             @endif
         </div>
 
-        <h4 class="fw-bold mb-3">Produits de la boutique</h4>
+        <h4 class="fw-bold section-spacing">Produits de la boutique</h4>
 
         <div class="products-grid">
             @forelse ($boutique->produits as $produit)
@@ -128,9 +151,9 @@
                             @endif
                         </div>
                     </a>
-                    <div class="p-3 d-flex flex-column flex-grow-1 min-w-0">
-                        <a href="{{ $lien }}" class="ttl text-truncate">{{ $produit->nom }}</a>
-                        <div class="price">
+                    <div class="card-body-p d-flex flex-column flex-grow-1 min-w-0">
+                        <a href="{{ $lien }}" class="ttl text-truncate mb-1">{{ $produit->nom }}</a>
+                        <div class="price mb-1">
                             @if ($prix->isEmpty())
                                 Prix sur demande
                             @else
@@ -138,7 +161,7 @@
                             @endif
                         </div>
                         <div class="meta mb-2">MOQ : {{ $produit->moq ?? 1 }} pièce(s) · {{ $produit->ventes_count ?? 0 }} vendu(s)</div>
-                        <span class="sup text-truncate"><i class="bi bi-shop"></i> {{ $boutique->nom }}</span>
+                        <span class="sup text-truncate mb-1"><i class="bi bi-shop"></i> {{ $boutique->nom }}</span>
                         <div class="meta mb-3"><span class="vb vb-bleu">Vérifié</span> · {{ $boutique->commune }}</div>
                         <div class="mt-auto d-grid gap-2">
                             <form method="POST" action="{{ route('panier.ajouter', $produit->id) }}" class="d-grid">
@@ -158,7 +181,9 @@
             @endforelse
         </div>
 
-        @include('partials.avis')
+        <div class="mt-5">
+            @include('partials.avis')
+        </div>
     </main>
 
     @include('partials.footer')

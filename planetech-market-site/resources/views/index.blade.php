@@ -50,7 +50,7 @@
             .products-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
         }
 
-        /* Ligne Catégories + Carrousel 3 cartes + Bannière : hauteur égale & sans scrollbar */
+        /* Ligne Catégories + Carrousel 3 cartes + Bannière : hauteur égale & sans scrollbar visible */
         .showcase-row {
             --showcase-h: 356px;
             --bs-gutter-x: 12px;
@@ -63,15 +63,10 @@
         .showcase-row .hc.scrl {
             height: var(--showcase-h);
             overflow: hidden !important;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
             display: flex;
             flex-direction: column;
             border-radius: 0 0 0 12px;
             padding: 16px;
-        }
-        .showcase-row .hc.scrl::-webkit-scrollbar {
-            display: none;
         }
         .showcase-row .cat-list {
             display: flex;
@@ -79,6 +74,18 @@
             gap: 4px;
             flex: 1 1 auto;
             min-height: 0;
+            overflow-y: auto;
+            padding-right: 0;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .showcase-row .cat-list::-webkit-scrollbar {
+            display: none;
+        }
+        @media (max-width: 991.98px) {
+            .showcase-row .cat-list {
+                max-height: 260px;
+            }
         }
         .showcase-row .cr {
             display: flex;
@@ -202,45 +209,74 @@
     @include('partials.category-menu')
 
     <section class="hero-bg">
-        <div class="container-fluid page-fluid text-center">
-            <div class="tabs-s">
-                <a class="on" href="{{ route('catalogue') }}">Produits</a>
-                <a href="{{ route('boutiques') }}">Boutiques</a>
-                <a href="{{ route('catalogue') }}">Bénin</a>
-            </div>
-
-            <form class="bigsearch text-start" action="{{ route('catalogue') }}" method="GET">
-                <input type="text" name="q" placeholder="Caméra solaire 4G…">
-
-                <div class="d-flex align-items-center flex-wrap gap-2">
-                    <label class="chip">
-                        <i class="bi bi-camera"></i> Recherche par image
-                        <input type="file" accept="image/*" hidden>
-                    </label>
-
-                    <span class="text-muted">|</span>
-
-                    <label class="chip">
-                        <i class="bi bi-file-earmark-text"></i> Recherche par fichier
-                        <input type="file" hidden>
-                    </label>
-
-                    <button class="btn btn-or ms-auto px-4" type="submit">
-                        <i class="bi bi-search"></i> Rechercher
-                    </button>
-                </div>
-            </form>
-
-            <h3 class="fw-bold mt-4">
-                Connectez-vous avec
-                <span class="text-success">34K+</span>
-                boutiques
-                <span style="color:var(--bl)">
-                    <i class="bi bi-patch-check-fill"></i> vérifiées
-                </span>
-            </h3>
+    <div class="container-fluid page-fluid text-center">
+        <div class="tabs-s">
+            <a class="on" href="{{ route('catalogue') }}">Produits</a>
+            <a href="{{ route('boutiques') }}">Boutiques</a>
+            <a href="{{ route('catalogue') }}">Bénin</a>
         </div>
-    </section>
+
+        <form class="bigsearch text-start"
+              action="{{ route('catalogue.recherche') }}"
+              method="POST"
+              enctype="multipart/form-data">
+            @csrf
+
+            <input type="text"
+                   name="q"
+                   value="{{ old('q', $q ?? '') }}"
+                   placeholder="Caméra solaire 4G, SKU, marque…">
+
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                <label class="chip" style="cursor:pointer">
+                    <i class="bi bi-camera"></i>
+                    <span id="labelImageRecherche">Recherche par image</span>
+                    <input type="file" name="image_recherche" id="inputImageRecherche" accept="image/*" hidden>
+                </label>
+
+                <span class="text-muted">|</span>
+
+                <label class="chip" style="cursor:pointer">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <span id="labelFichierRecherche">Recherche par fichier</span>
+                    <input type="file" name="fichier_recherche" id="inputFichierRecherche"
+                           accept=".csv,.txt,.json,.tsv,.pdf,.doc,.docx" hidden>
+                </label>
+
+                <button class="btn btn-or ms-auto px-4" type="submit">
+                    <i class="bi bi-search"></i> Rechercher
+                </button>
+            </div>
+        </form>
+
+        <h3 class="fw-bold mt-4">
+            Connectez-vous avec
+            <span class="text-success">34K+</span>
+            boutiques
+            <span style="color:var(--bl)">
+                <i class="bi bi-patch-check-fill"></i> vérifiées
+            </span>
+        </h3>
+    </div>
+</section>
+
+<script>
+    (() => {
+        const bindFileLabel = (inputId, labelId, defaultText) => {
+            const input = document.getElementById(inputId);
+            const label = document.getElementById(labelId);
+            if (!input || !label) return;
+            input.addEventListener('change', () => {
+                label.textContent = input.files && input.files[0]
+                    ? input.files[0].name
+                    : defaultText;
+            });
+        };
+
+        bindFileLabel('inputImageRecherche', 'labelImageRecherche', 'Recherche par image');
+        bindFileLabel('inputFichierRecherche', 'labelFichierRecherche', 'Recherche par fichier');
+    })();
+</script>
 
     <main class="container-fluid page-fluid">
         <div class="trust-bar">
@@ -272,7 +308,7 @@
         </div>
 
         @php
-            $sidebarCategories = ($menuCategories ?? collect())->take(6);
+            $sidebarCategories = $menuCategories ?? collect();
             $featuredCategories = ($menuCategories ?? collect())->take(3);
             $bgColors = ['#E7E9F7', '#E2F3EA', '#E6EEFB', '#FFF3E6'];
 
