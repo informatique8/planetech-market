@@ -13,24 +13,7 @@
 <div class="shell">
   @include('aside')
   <div class="main">
-    <div class="top">
-      <form action="{{ route('admin.vendeurs') }}" method="GET">
-        @if($statut !== 'tous')
-          <input type="hidden" name="statut" value="{{ $statut }}">
-        @endif
-        <input class="form-control" name="q" value="{{ $q }}" placeholder="Rechercher vendeur, RCCM, IFU, commune…">
-      </form>
-      <span class="ms-auto d-flex align-items-center gap-3">
-        <a href="{{ route('admin.litiges') }}" class="position-relative text-dark fs-5">
-          <i class="bi bi-bell"></i>
-          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">3</span>
-        </a>
-        <span class="d-flex align-items-center gap-2">
-          <span class="av">🛡️</span>
-          <span class="lh-1"><b>Super Admin</b><br><small class="text-muted">Planetech</small></span>
-        </span>
-      </span>
-    </div>
+    @include('entete')
 
     <div class="content">
       @if(session('status'))
