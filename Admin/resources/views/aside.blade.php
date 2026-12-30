@@ -13,9 +13,9 @@
   <a class="n {{ request()->routeIs('admin.vendeurs', 'admin.vendeur.detail') ? 'on' : '' }}" href="{{ route('admin.vendeurs') }}">
     <i class="bi bi-shop"></i><span>Dossiers &amp; vendeurs</span><span class="bd">7</span>
   </a>
-  <a class="n {{ request()->routeIs('admin.produits') ? 'on' : '' }}" href="{{ route('admin.produits') }}">
+  {{-- <a class="n {{ request()->routeIs('admin.produits') ? 'on' : '' }}" href="{{ route('admin.produits') }}">
     <i class="bi bi-box-seam"></i><span>Modération produits</span><span class="bd">12</span>
-  </a>
+  </a> --}}
   <a class="n {{ request()->routeIs('admin.avis') ? 'on' : '' }}" href="{{ route('admin.avis') }}">
     <i class="bi bi-star"></i><span>Avis vérifiés</span>
   </a>
