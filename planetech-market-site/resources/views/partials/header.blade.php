@@ -49,6 +49,8 @@
 
                 <a href="{{ route('panier') }}" class="hicon d-inline-flex flex-column align-items-center text-decoration-none small px-1 position-relative">
                     <i class="bi bi-cart3 fs-5 lh-1"></i>
+                    <span class="compteur-panier position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                    @if (! \App\Support\Panier::nombre()) hidden @endif>{{ \App\Support\Panier::nombre() }}</span>
                     <span class="d-none d-sm-inline mt-1" style="font-size:.72rem;">Panier</span>
                 </a>
 
@@ -94,3 +96,4 @@
         </nav>
     </div>
 </header>
+@include('partials.panier-ajax')

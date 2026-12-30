@@ -1,7 +1,7 @@
 <style>
     /* Couleur du menu : change seulement cette valeur pour une autre nuance de vert */
     .shell .sb {
-        --sb-bg: #06973b;
+        --sb-bg: #065e26;
         background: var(--sb-bg);
         color: #fff;
     }
@@ -46,6 +46,22 @@
         background: #ef4444;
         color: #fff;
     }
+
+    @media (min-width: 992px) {
+    .shell .sb {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 272px;
+        height: 100vh;
+        overflow-y: auto;
+        z-index: 100;
+    }
+
+    .shell .main {
+        grid-column: 2;
+    }
+}
 </style>
 
 <aside class="sb">
@@ -60,7 +76,7 @@
         <i class="bi bi-speedometer2"></i>Tableau de bord
     </a>
     <a class="n {{ request()->routeIs('vendeur.commandes', 'vendeur.commande-detail') ? 'on' : '' }}" href="{{ route('vendeur.commandes') }}">
-        <i class="bi bi-receipt"></i>Commandes<span class="bd">6</span>
+        <i class="bi bi-receipt"></i>Commandes @if ($n = \App\Models\Commande::where('vendeur_id', auth()->id())->where('statut', 'nouvelle')->count())<span class="bd">{{ $n }}</span>@endif
     </a>
     <a class="n {{ request()->routeIs('vendeur.devis') ? 'on' : '' }}" href="{{ route('vendeur.devis') }}">
         <i class="bi bi-chat-dots"></i>Devis & messages<span class="bd">3</span>

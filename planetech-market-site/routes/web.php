@@ -9,7 +9,6 @@ use App\Http\Controllers\CatalogueAttributeController;
 
 // ---------- Pages simples ----------
 Route::view('/', 'index')->name('accueil');
-Route::view('/panier', 'panier')->name('panier');
 Route::get('/boutiques', function () {
     $boutiques = \App\Models\Boutique::with(['user', 'produits'])
         ->where('statut', 'actif')->latest()->paginate(12);
@@ -81,3 +80,12 @@ Route::get('/produit-{id}', function ($id) {
 
 Route::post('/boutique/{boutique}/avis', [\App\Http\Controllers\AvisController::class, 'store'])
     ->middleware('throttle:5,1')->name('boutique.avis');
+
+    // ---------- Panier et commande ----------
+    Route::controller(\App\Http\Controllers\PanierController::class)->group(function () {
+    Route::get('/panier', 'voir')->name('panier');
+    Route::post('/panier/ajouter/{produit}', 'ajouter')->name('panier.ajouter');
+    Route::post('/panier/livraison', 'livraison')->name('panier.livraison');
+    Route::post('/panier/commander', 'commander')->middleware('throttle:5,1')->name('panier.commander');
+    Route::post('/panier/{cle}', 'modifier')->name('panier.modifier');
+});
