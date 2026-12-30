@@ -38,3 +38,4 @@ body.login{display:flex;align-items:center;justify-content:center;min-height:100
 .otp{font-size:1.6rem;letter-spacing:.6rem;text-align:center;font-weight:800}
 details.acc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:1rem 1.2rem;margin-bottom:.8rem}details.acc>summary{font-weight:800}
 .ci{display:flex;gap:.7rem;align-items:center;padding:.7rem;border-radius:12px;text-decoration:none;color:var(--ink)}.ci.on,.ci:hover{background:var(--mint)}
+

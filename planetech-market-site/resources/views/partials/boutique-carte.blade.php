@@ -14,12 +14,22 @@
         <div class="meta mb-1 text-truncate">
             <i class="bi bi-geo-alt"></i> {{ $b->commune }} · BJ
         </div>
+        <div class="meta mb-1 text-truncate" title="{{ $b->adresse }}">
+            <i class="bi bi-shop-window"></i> {{ $b->adresse }}
+        </div>
+        <div class="meta mb-1 text-truncate" title="{{ $b->repere }}">
+            <i class="bi bi-signpost-2"></i> {{ $b->repere }}
+        </div>
         <div class="meta mb-1">
             @include('partials.etoiles') · {{ $b->anciennete() }}
         </div>
-        <div class="meta mb-3">
+        <div class="meta mb-2">
             {{ $b->categories() ? $b->categories() . ' · ' : '' }}{{ $b->produits->count() }} produit(s)
         </div>
+
+        @if ($b->presentation)
+            <p class="meta mb-3">{{ \Illuminate\Support\Str::limit($b->presentation, 100) }}</p>
+        @endif
 
         <div class="row g-2 mb-3">
             @foreach ($b->produits->map(fn ($p) => \App\Models\Boutique::image($p))->filter()->take(3) as $img)
