@@ -100,12 +100,12 @@
         </div>
 
         <div class="hc mb-4" style="height:auto">
-    <div class="meta mb-1"><i class="bi bi-shop-window"></i> <b>Adresse :</b> {{ $boutique->adresse }}</div>
-    <div class="meta mb-1"><i class="bi bi-signpost-2"></i> <b>Repère :</b> {{ $boutique->repere }}</div>
-    @if ($boutique->presentation)
-        <p class="mb-0 mt-2" style="white-space:pre-line">{{ $boutique->presentation }}</p>
-    @endif
-</div>
+            <div class="meta mb-1"><i class="bi bi-shop-window"></i> <b>Adresse :</b> {{ $boutique->adresse }}</div>
+            <div class="meta mb-1"><i class="bi bi-signpost-2"></i> <b>Repère :</b> {{ $boutique->repere }}</div>
+            @if ($boutique->presentation)
+                <p class="mb-0 mt-2" style="white-space:pre-line">{{ $boutique->presentation }}</p>
+            @endif
+        </div>
 
         <h4 class="fw-bold mb-3">Produits de la boutique</h4>
 
@@ -142,12 +142,14 @@
                         <div class="meta mb-3"><span class="vb vb-bleu">Vérifié</span> · {{ $boutique->commune }}</div>
                         <div class="mt-auto d-grid gap-2">
                             <form method="POST" action="{{ route('panier.ajouter', $produit->id) }}" class="d-grid">
-    @csrf
-    <button type="submit" class="btn btn-out-or btn-sm">
-        <i class="bi bi-cart-plus"></i> Ajouter au panier
-    </button>
-</form>
-                            <a class="btn btn-mint btn-sm" href="{{ url('/chat-v1') }}"><i class="bi bi-chat-dots"></i> Discuter avec le vendeur</a>
+                                @csrf
+                                <button type="submit" class="btn btn-out-or btn-sm">
+                                    <i class="bi bi-cart-plus"></i> Ajouter au panier
+                                </button>
+                            </form>
+                            <a class="btn btn-mint btn-sm" href="{{ route('chat', ['produit' => $produit->id]) }}">
+                                <i class="bi bi-chat-dots"></i> Discuter avec le vendeur
+                            </a>
                         </div>
                     </div>
                 </div>

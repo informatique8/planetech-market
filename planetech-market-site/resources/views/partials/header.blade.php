@@ -49,7 +49,7 @@
                     <span class="badge rounded-pill text-bg-light border fw-semibold">FR · XOF</span>
                 </div>
 
-                <a href="{{ url('/chat-v1') }}" class="hicon d-inline-flex flex-column align-items-center text-decoration-none small px-1">
+                <a href="{{ route('chat') }}" class="hicon d-inline-flex flex-column align-items-center text-decoration-none small px-1">
                     <i class="bi bi-chat-dots fs-5 lh-1"></i>
                     <span class="d-none d-sm-inline mt-1" style="font-size:.72rem;">Messages</span>
                 </a>
@@ -98,9 +98,11 @@
 
             <span class="ms-auto d-none d-md-flex align-items-center gap-4 text-muted">
                 <a href="{{ route('accueil') }}#categories" class="text-decoration-none text-muted">À propos</a>
-                <a href="{{ url('/chat-v1') }}" class="text-decoration-none text-muted">Centre d'aide</a>
+                <a href="{{ route('chat') }}" class="text-decoration-none text-muted">Centre d'aide</a>
             </span>
         </nav>
     </div>
 </header>
 @include('partials.panier-ajax')
+
+@include('partials.modal-connexion')
