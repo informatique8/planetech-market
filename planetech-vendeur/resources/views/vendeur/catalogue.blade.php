@@ -1,3 +1,29 @@
+@php
+    $authUser = auth()->user();
+    $authBoutiqueId = ($authUser && \Illuminate\Support\Facades\Schema::hasTable('boutiques'))
+        ? \Illuminate\Support\Facades\DB::table('boutiques')->where('user_id', $authUser->id)->value('id')
+        : null;
+
+    $products = collect($products ?? [])->filter(function ($p) use ($authUser, $authBoutiqueId) {
+        if (! $authUser) {
+            return false;
+        }
+        if (isset($p->user_id) && (int) $p->user_id === (int) $authUser->id) {
+            return true;
+        }
+        if (isset($p->vendeur_id) && (int) $p->vendeur_id === (int) $authUser->id) {
+            return true;
+        }
+        if ($authBoutiqueId) {
+            foreach (['boutique_id', 'shop_id', 'vendeur_id'] as $col) {
+                if (isset($p->{$col}) && (int) $p->{$col} === (int) $authBoutiqueId) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    })->values();
+@endphp
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -48,7 +74,7 @@
                 <span class="btn btn-sm btn-o">Publiés ({{ $products->where('statut', 'publie')->count() }})</span>
                 <span class="btn btn-sm btn-o">En modération ({{ $products->where('statut', 'moderation')->count() }})</span>
                 <span class="btn btn-sm btn-o">Refusés ({{ $products->where('statut', 'refuse')->count() }})</span>
-                <span class="btn btn-sm btn-o">Ruptures ({{ $products->filter(fn ($p) => $p->stock_total === 0)->count() }})</span>
+                <span class="btn btn-sm btn-o">Ruptures ({{ $products->filter(fn ($p) => (int) ($p->stock_total ?? 0) === 0)->count() }})</span>
             </div>
 
             {{-- Tableau des produits --}}
@@ -83,13 +109,20 @@
                                         'brouillon'  => ['p-m', 'Brouillon'],
                                     ];
                                     [$classe, $libelle] = $statuts[$product->statut] ?? ['p-m', $product->statut];
+                                    $images = is_array($product->images ?? null)
+                                        ? $product->images
+                                        : (json_decode($product->images ?? '[]', true) ?: []);
+                                    $premiereImage = $images[0] ?? null;
                                 @endphp
 
                                 <tr>
                                     <td>
                                         <div class="d-flex align-items-center gap-2">
-                                            @if (! empty($product->images))
-                                                <img src="{{ asset('storage/' . $product->images[0]) }}" alt="{{ $product->nom }}" class="rounded" style="width:42px;height:42px;object-fit:cover">
+                                            @if ($premiereImage)
+                                                <img src="{{ \Illuminate\Support\Str::startsWith($premiereImage, ['http://', 'https://']) ? $premiereImage : asset('storage/' . ltrim($premiereImage, '/')) }}"
+                                                     alt="{{ $product->nom }}"
+                                                     class="rounded"
+                                                     style="width:42px;height:42px;object-fit:cover">
                                             @else
                                                 <span class="av">📦</span>
                                             @endif
@@ -110,8 +143,8 @@
                                     <td>{{ $product->moq }}</td>
                                     <td>
                                         @if ($product->stock_total !== null)
-                                            <div class="prog" style="width:90px"><i style="width:{{ round($product->stock_total / $stockMax * 100) }}%"></i></div>
-                                            <small>{{ $product->stock_total }} en stock</small>
+                                            <div class="prog" style="width:90px"><i style="width:{{ round((int) $product->stock_total / $stockMax * 100) }}%"></i></div>
+                                            <small>{{ (int) $product->stock_total }} en stock</small>
                                         @else
                                             <small class="text-muted">—</small>
                                         @endif
@@ -149,12 +182,11 @@
         bouton.style.cursor = 'pointer';
 
         bouton.addEventListener('click', () => {
-            // "Publiés (3)" devient "Publiés"
             const nom = bouton.textContent.split('(')[0].trim();
 
             lignes.forEach(ligne => {
                 const pastille = ligne.querySelector('.pill');
-                if (!pastille) return; // ligne "Aucun produit"
+                if (!pastille) return;
 
                 let visible = true;
 
@@ -167,7 +199,6 @@
                 ligne.hidden = !visible;
             });
 
-            // Met en vert le bouton actif
             boutons.forEach(b => {
                 b.classList.toggle('btn-g', b === bouton);
                 b.classList.toggle('btn-o', b !== bouton);
