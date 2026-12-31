@@ -12,6 +12,11 @@
     $totalProducts = method_exists($productsCollection, 'total')
         ? $productsCollection->total()
         : $productsCollection->count();
+
+    $userIds = collect($productsCollection)->pluck('user_id')->filter()->unique();
+    $boutiquesParUser = $userIds->isNotEmpty()
+        ? \App\Models\Boutique::whereIn('user_id', $userIds)->get()->keyBy('user_id')
+        : collect();
 @endphp
 
 <!DOCTYPE html>
@@ -207,14 +212,21 @@
                         $prix = collect($produit->prix_degressifs ?? [])->pluck('prix')->filter(fn ($v) => is_numeric($v));
                         $format = fn ($v) => number_format((float) $v, 0, ',', ' ');
 
-                        $image = collect($produit->images ?? [])->first();
-                        $image = is_array($image) ? ($image['path'] ?? $image['url'] ?? null) : $image;
-                        if ($image && ! \Illuminate\Support\Str::startsWith($image, ['http://', 'https://'])) {
-                            $image = asset('storage/' . ltrim($image, '/'));
-                        }
+                        $image = \App\Models\Boutique::image($produit);
 
-                        $boutique = $produit->boutique_nom ?? 'Planetech Market';
-                        $ville = $produit->ville ?? 'Cotonou';
+                        $boutiqueModel = $produit->boutique ?? $boutiquesParUser->get($produit->user_id);
+
+                        $boutiqueNom = $boutiqueModel?->nom
+                            ?? $boutiqueModel?->nom_boutique
+                            ?? $boutiqueModel?->raison_sociale
+                            ?? $produit->boutique_nom
+                            ?? ('Boutique #' . ($boutiqueModel?->id ?? $produit->user_id));
+
+                        $lienBoutique = ($boutiqueModel && $boutiqueModel->statut === 'actif')
+                            ? route('boutique', $boutiqueModel)
+                            : route('boutiques');
+
+                        $ville = $boutiqueModel?->commune ?? $produit->ville ?? 'Cotonou';
                     @endphp
 
                     <div class="card-p d-flex flex-column h-100 min-w-0">
@@ -246,8 +258,8 @@
                             </div>
 
                             <div class="meta mb-2">MOQ : {{ $produit->moq ?? 1 }} pièce(s) · {{ $produit->ventes_count ?? 0 }} vendu(s)</div>
-                            <a class="sup text-truncate" href="{{ url('/boutique-v1') }}">
-                                <i class="bi bi-shop"></i> {{ $boutique }}
+                            <a class="sup text-truncate" href="{{ $lienBoutique }}">
+                                <i class="bi bi-shop"></i> {{ $boutiqueNom }}
                             </a>
                             <div class="meta mb-3">
                                 <span class="vb vb-gris">Nouveau</span> · {{ $ville }}

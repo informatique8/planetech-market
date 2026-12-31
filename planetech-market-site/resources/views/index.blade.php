@@ -209,74 +209,74 @@
     @include('partials.category-menu')
 
     <section class="hero-bg">
-    <div class="container-fluid page-fluid text-center">
-        <div class="tabs-s">
-            <a class="on" href="{{ route('catalogue') }}">Produits</a>
-            <a href="{{ route('boutiques') }}">Boutiques</a>
-            <a href="{{ route('catalogue') }}">Bénin</a>
-        </div>
-
-        <form class="bigsearch text-start"
-              action="{{ route('catalogue.recherche') }}"
-              method="POST"
-              enctype="multipart/form-data">
-            @csrf
-
-            <input type="text"
-                   name="q"
-                   value="{{ old('q', $q ?? '') }}"
-                   placeholder="Caméra solaire 4G, SKU, marque…">
-
-            <div class="d-flex align-items-center flex-wrap gap-2">
-                <label class="chip" style="cursor:pointer">
-                    <i class="bi bi-camera"></i>
-                    <span id="labelImageRecherche">Recherche par image</span>
-                    <input type="file" name="image_recherche" id="inputImageRecherche" accept="image/*" hidden>
-                </label>
-
-                <span class="text-muted">|</span>
-
-                <label class="chip" style="cursor:pointer">
-                    <i class="bi bi-file-earmark-text"></i>
-                    <span id="labelFichierRecherche">Recherche par fichier</span>
-                    <input type="file" name="fichier_recherche" id="inputFichierRecherche"
-                           accept=".csv,.txt,.json,.tsv,.pdf,.doc,.docx" hidden>
-                </label>
-
-                <button class="btn btn-or ms-auto px-4" type="submit">
-                    <i class="bi bi-search"></i> Rechercher
-                </button>
+        <div class="container-fluid page-fluid text-center">
+            <div class="tabs-s">
+                <a class="on" href="{{ route('catalogue') }}">Produits</a>
+                <a href="{{ route('boutiques') }}">Boutiques</a>
+                <a href="{{ route('catalogue') }}">Bénin</a>
             </div>
-        </form>
 
-        <h3 class="fw-bold mt-4">
-            Connectez-vous avec
-            <span class="text-success">34K+</span>
-            boutiques
-            <span style="color:var(--bl)">
-                <i class="bi bi-patch-check-fill"></i> vérifiées
-            </span>
-        </h3>
-    </div>
-</section>
+            <form class="bigsearch text-start"
+                  action="{{ route('catalogue.recherche') }}"
+                  method="POST"
+                  enctype="multipart/form-data">
+                @csrf
 
-<script>
-    (() => {
-        const bindFileLabel = (inputId, labelId, defaultText) => {
-            const input = document.getElementById(inputId);
-            const label = document.getElementById(labelId);
-            if (!input || !label) return;
-            input.addEventListener('change', () => {
-                label.textContent = input.files && input.files[0]
-                    ? input.files[0].name
-                    : defaultText;
-            });
-        };
+                <input type="text"
+                       name="q"
+                       value="{{ old('q', $q ?? '') }}"
+                       placeholder="Caméra solaire 4G, SKU, marque…">
 
-        bindFileLabel('inputImageRecherche', 'labelImageRecherche', 'Recherche par image');
-        bindFileLabel('inputFichierRecherche', 'labelFichierRecherche', 'Recherche par fichier');
-    })();
-</script>
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <label class="chip" style="cursor:pointer">
+                        <i class="bi bi-camera"></i>
+                        <span id="labelImageRecherche">Recherche par image</span>
+                        <input type="file" name="image_recherche" id="inputImageRecherche" accept="image/*" hidden>
+                    </label>
+
+                    <span class="text-muted">|</span>
+
+                    <label class="chip" style="cursor:pointer">
+                        <i class="bi bi-file-earmark-text"></i>
+                        <span id="labelFichierRecherche">Recherche par fichier</span>
+                        <input type="file" name="fichier_recherche" id="inputFichierRecherche"
+                               accept=".csv,.txt,.json,.tsv,.pdf,.doc,.docx" hidden>
+                    </label>
+
+                    <button class="btn btn-or ms-auto px-4" type="submit">
+                        <i class="bi bi-search"></i> Rechercher
+                    </button>
+                </div>
+            </form>
+
+            <h3 class="fw-bold mt-4">
+                Connectez-vous avec
+                <span class="text-success">34K+</span>
+                boutiques
+                <span style="color:var(--bl)">
+                    <i class="bi bi-patch-check-fill"></i> vérifiées
+                </span>
+            </h3>
+        </div>
+    </section>
+
+    <script>
+        (() => {
+            const bindFileLabel = (inputId, labelId, defaultText) => {
+                const input = document.getElementById(inputId);
+                const label = document.getElementById(labelId);
+                if (!input || !label) return;
+                input.addEventListener('change', () => {
+                    label.textContent = input.files && input.files[0]
+                        ? input.files[0].name
+                        : defaultText;
+                });
+            };
+
+            bindFileLabel('inputImageRecherche', 'labelImageRecherche', 'Recherche par image');
+            bindFileLabel('inputFichierRecherche', 'labelFichierRecherche', 'Recherche par fichier');
+        })();
+    </script>
 
     <main class="container-fluid page-fluid">
         <div class="trust-bar">
@@ -451,7 +451,16 @@
         </div>
 
         @php
-            $produits = \App\Models\Product::with('boutique')->orderBy('id')->take(50)->get();
+            $produits = \App\Models\Product::with('boutique')
+                ->where('statut', '!=', 'brouillon')
+                ->orderBy('id')
+                ->take(50)
+                ->get();
+
+            $userIds = $produits->pluck('user_id')->filter()->unique();
+            $boutiquesParUser = $userIds->isNotEmpty()
+                ? \App\Models\Boutique::whereIn('user_id', $userIds)->get()->keyBy('user_id')
+                : collect();
         @endphp
 
         <h3 class="sec">
@@ -465,6 +474,19 @@
                     $prix = collect($produit->prix_degressifs ?? [])->pluck('prix')->filter(fn ($v) => is_numeric($v));
                     $format = fn ($v) => number_format((float) $v, 0, ',', ' ');
                     $image = \App\Models\Boutique::image($produit);
+
+                    $boutique = $produit->boutique ?? $boutiquesParUser->get($produit->user_id);
+
+                    $nomBoutique = $boutique?->nom
+                        ?? $boutique?->nom_boutique
+                        ?? $boutique?->raison_sociale
+                        ?? ('Boutique #' . ($boutique?->id ?? $produit->user_id));
+
+                    $lienBoutique = ($boutique && $boutique->statut === 'actif')
+                        ? route('boutique', $boutique)
+                        : route('boutiques');
+
+                    $communeBoutique = $boutique?->commune ?? 'Cotonou';
                 @endphp
 
                 <div class="card-p d-flex flex-column h-100">
@@ -491,11 +513,11 @@
                         </div>
 
                         <div class="meta mb-2">MOQ : {{ $produit->moq ?? 1 }} pièce(s) · {{ $produit->ventes_count ?? 0 }} vendu(s)</div>
-                        <a class="sup" href="{{ $produit->boutique ? route('boutique', $produit->boutique) : route('boutiques') }}">
-                            <i class="bi bi-shop"></i> {{ $produit->boutique?->nom ?? 'Planetech Market' }}
+                        <a class="sup" href="{{ $lienBoutique }}">
+                            <i class="bi bi-shop"></i> {{ $nomBoutique }}
                         </a>
                         <div class="meta mb-3">
-                            <span class="vb vb-gris">Nouveau</span> · {{ $produit->boutique?->commune ?? 'Cotonou' }}
+                            <span class="vb vb-gris">Nouveau</span> · {{ $communeBoutique }}
                         </div>
 
                         <div class="mt-auto d-grid gap-2">

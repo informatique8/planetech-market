@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Product extends Model
 {
     protected $fillable = [
+        'user_id',
         'nom',
         'marque',
         'sku',
@@ -34,9 +35,13 @@ class Product extends Model
     ];
 
     public function boutique()
-{
-    return $this->hasOne(Boutique::class, 'user_id', 'user_id')
-        ->where('statut', 'actif');
-}
+    {
+        return $this->hasOne(Boutique::class, 'user_id', 'user_id')
+            ->where('statut', 'actif');
+    }
 
+    public function boutiqueAny()
+    {
+        return $this->hasOne(Boutique::class, 'user_id', 'user_id');
+    }
 }
