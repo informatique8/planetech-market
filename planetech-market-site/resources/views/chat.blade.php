@@ -248,7 +248,7 @@
                                     @endif
                                     @if($msg->attachment_path)
                                         <div class="mt-1 small">
-                                            <a href="{{ asset('storage/' . $msg->attachment_path) }}" target="_blank" rel="noopener">
+                                            <a href="{{ $msg->acheteur_id ? asset('storage/' . $msg->attachment_path) : \App\Models\Boutique::fichier($msg->attachment_path) }}">
                                                 <i class="bi bi-paperclip"></i> {{ $msg->attachment_name ?: 'Pièce jointe' }}
                                             </a>
                                         </div>

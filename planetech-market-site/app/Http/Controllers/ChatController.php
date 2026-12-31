@@ -142,7 +142,7 @@ class ChatController extends Controller
             'conversation_id' => $m->conversation_id,
             'direction' => $m->acheteur_id ? 'out' : 'in',
             'body' => $m->body,
-            'attachment_url' => $m->attachment_path ? asset('storage/' . $m->attachment_path) : null,
+            'attachment_url' => $m->attachment_path ? ($m->acheteur_id ? asset('storage/' . $m->attachment_path) : Boutique::fichier($m->attachment_path)) : null,
             'attachment_name' => $m->attachment_name,
             'product' => $m->product ? [
                 'id' => $m->product->id,

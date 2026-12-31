@@ -154,7 +154,7 @@
                                             @endif
                                             @if($msg->attachment_path)
                                                 <div class="mt-1 small">
-                                                    <a href="http://127.0.0.1:8000/storage/{{ $msg->attachment_path }}"
+                                                    <a href="http://127.0.0.1:{{ $msg->acheteur_id ? 8000 : 8012 }}/storage/{{ $msg->attachment_path }}"
                                                        target="_blank" rel="noopener">
                                                         <i class="bi bi-paperclip"></i> {{ $msg->attachment_name ?: 'Pièce jointe' }}
                                                     </a>

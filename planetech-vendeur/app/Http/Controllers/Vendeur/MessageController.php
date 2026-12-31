@@ -16,156 +16,116 @@ class MessageController extends Controller
 {
     public function index(Request $request): View
     {
-        $user = $request->user();
-        $boutiqueIds = Boutique::where('user_id', $user->id)->pluck('id');
-
-        $conversations = Conversation::whereIn('boutique_id', $boutiqueIds)
+        $conversations = Conversation::whereIn('boutique_id', $this->boutiques($request))
+            ->whereNotNull('acheteur_id')
             ->with(['client', 'boutique', 'product', 'lastMessage'])
-            ->withCount([
-                'messages as unread_count' => fn ($q) => $q
-                    ->where('sender_id', '!=', $user->id)
-                    ->whereNull('read_at'),
-            ])
+            // non lus = messages des acheteurs pas encore ouverts
+            ->withCount(['messages as unread_count' => fn ($q) => $q->whereNotNull('acheteur_id')->whereNull('read_at')])
             ->orderByDesc('last_message_at')
             ->orderByDesc('id')
             ->get();
 
-        $activeConversation = null;
-        if ($request->filled('conversation')) {
-            $activeConversation = $conversations->firstWhere('id', $request->integer('conversation'));
-        }
-        if (! $activeConversation) {
-            $activeConversation = $conversations->first();
-        }
+        $active = $conversations->firstWhere('id', $request->integer('conversation')) ?? $conversations->first();
 
         $messages = collect();
-        if ($activeConversation) {
-            $this->authorizeOwner($activeConversation, $boutiqueIds);
-
-            Message::where('conversation_id', $activeConversation->id)
-                ->where('sender_id', '!=', $user->id)
-                ->whereNull('read_at')
-                ->update(['read_at' => now()]);
-
-            $messages = $activeConversation->messages()
-                ->with(['sender', 'product'])
-                ->orderBy('id')
-                ->get();
+        if ($active) {
+            $this->marquerLus($active);
+            $messages = $active->messages()->with('product')->orderBy('id')->get();
         }
 
         return view('vendeur.devis', [
             'conversations' => $conversations,
-            'activeConversation' => $activeConversation,
+            'activeConversation' => $active,
             'messages' => $messages,
         ]);
     }
 
     public function messages(Request $request, Conversation $conversation): JsonResponse
     {
-        $user = $request->user();
-        $boutiqueIds = Boutique::where('user_id', $user->id)->pluck('id');
-        $this->authorizeOwner($conversation, $boutiqueIds);
+        $this->autoriser($request, $conversation);
+        $this->marquerLus($conversation);
 
-        $afterId = $request->integer('after_id', 0);
+        $messages = $conversation->messages()->with('product')
+            ->where('id', '>', $request->integer('after_id'))
+            ->orderBy('id')->get()
+            ->map(fn (Message $m) => $this->formater($m));
 
-        Message::where('conversation_id', $conversation->id)
-            ->where('sender_id', '!=', $user->id)
-            ->whereNull('read_at')
-            ->update(['read_at' => now()]);
-
-        $messages = $conversation->messages()
-            ->with(['sender', 'product'])
-            ->when($afterId > 0, fn ($q) => $q->where('id', '>', $afterId))
-            ->orderBy('id')
-            ->get()
-            ->map(fn (Message $m) => $this->formatMessage($m, $user->id));
-
-        return response()->json([
-            'conversation_id' => $conversation->id,
-            'messages' => $messages,
-        ]);
+        return response()->json(['conversation_id' => $conversation->id, 'messages' => $messages]);
     }
 
     public function store(Request $request): JsonResponse
     {
-        $user = $request->user();
-        $boutiqueIds = Boutique::where('user_id', $user->id)->pluck('id');
-
-        $validated = $request->validate([
+        $data = $request->validate([
             'conversation_id' => ['required', 'integer', 'exists:conversations,id'],
             'product_id' => ['nullable', 'integer', 'exists:products,id'],
             'body' => ['nullable', 'string', 'max:5000'],
             'attachment' => ['nullable', 'file', 'max:10240', 'mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx'],
         ]);
 
-        if (blank($validated['body'] ?? null) && ! $request->hasFile('attachment')) {
-            return response()->json([
-                'message' => 'Veuillez saisir un message ou joindre un fichier.',
-            ], 422);
+        if (blank($data['body'] ?? null) && ! $request->hasFile('attachment')) {
+            return response()->json(['message' => 'Veuillez saisir un message ou joindre un fichier.'], 422);
         }
 
-        $conversation = Conversation::findOrFail($validated['conversation_id']);
-        $this->authorizeOwner($conversation, $boutiqueIds);
+        $conversation = Conversation::findOrFail($data['conversation_id']);
+        $this->autoriser($request, $conversation);
 
-        $product = ! empty($validated['product_id'])
-            ? Product::find($validated['product_id'])
-            : $conversation->product;
+        // un vendeur ne peut joindre que ses propres produits
+        $produitId = empty($data['product_id'])
+            ? $conversation->product_id
+            : Product::where('user_id', $request->user()->id)->whereKey($data['product_id'])->value('id');
 
-        $message = DB::transaction(function () use ($request, $validated, $user, $conversation, $product) {
-            $attachmentPath = null;
-            $attachmentName = null;
+        $message = DB::transaction(function () use ($request, $data, $conversation, $produitId) {
+            $fichier = $request->file('attachment');
 
-            if ($request->hasFile('attachment')) {
-                $file = $request->file('attachment');
-                $attachmentName = $file->getClientOriginalName();
-                $attachmentPath = $file->store("chat/{$conversation->id}", 'public');
-            }
-
-            $msg = Message::create([
+            $message = Message::create([
                 'conversation_id' => $conversation->id,
-                'sender_id' => $user->id,
-                'product_id' => $product?->id,
-                'body' => $validated['body'] ?? null,
-                'attachment_path' => $attachmentPath,
-                'attachment_name' => $attachmentName,
+                'sender_id' => $request->user()->id,
+                'product_id' => $produitId,
+                'body' => $data['body'] ?? null,
+                'attachment_path' => $fichier?->store("chat/{$conversation->id}", 'public'),
+                'attachment_name' => $fichier?->getClientOriginalName(),
             ]);
+            $conversation->update(['last_message_at' => now()]);
 
-            $conversation->update(['last_message_at' => $msg->created_at ?? now()]);
-
-            return $msg->load(['sender', 'product']);
+            return $message;
         });
 
-        return response()->json([
-            'conversation_id' => $conversation->id,
-            'message' => $this->formatMessage($message, $user->id),
-        ], 201);
+        return response()->json(['conversation_id' => $conversation->id, 'message' => $this->formater($message)], 201);
     }
 
-    private function authorizeOwner(Conversation $conversation, $boutiqueIds): void
+    private function boutiques(Request $request)
     {
-        abort_unless($boutiqueIds->contains($conversation->boutique_id), 403);
+        return Boutique::where('user_id', $request->user()->id)->pluck('id');
     }
 
-    private function formatMessage(Message $message, int $currentUserId): array
+    private function autoriser(Request $request, Conversation $conversation): void
     {
+        abort_unless($this->boutiques($request)->contains($conversation->boutique_id), 403);
+    }
+
+    private function marquerLus(Conversation $conversation): void
+    {
+        $conversation->messages()->whereNotNull('acheteur_id')->whereNull('read_at')->update(['read_at' => now()]);
+    }
+
+    private function formater(Message $m): array
+    {
+        // la pièce jointe est stockée dans le projet de celui qui l'a envoyée
+        $base = $m->acheteur_id ? 'http://127.0.0.1:8000' : 'http://127.0.0.1:8012';
+
         return [
-            'id' => $message->id,
-            'conversation_id' => $message->conversation_id,
-            'sender_id' => $message->sender_id,
-            'direction' => (int) $message->sender_id === $currentUserId ? 'out' : 'in',
-            'sender_name' => $message->sender?->name ?? 'Utilisateur',
-            'body' => $message->body,
-            'attachment_url' => $message->attachment_path
-                ? 'http://127.0.0.1:8000/storage/' . $message->attachment_path
-                : null,
-            'attachment_name' => $message->attachment_name,
-            'product' => $message->product ? [
-                'id' => $message->product->id,
-                'nom' => $message->product->nom,
-                'url' => 'http://127.0.0.1:8000/produit-' . $message->product->id,
+            'id' => $m->id,
+            'conversation_id' => $m->conversation_id,
+            'direction' => $m->acheteur_id ? 'in' : 'out',
+            'body' => $m->body,
+            'attachment_url' => $m->attachment_path ? "$base/storage/{$m->attachment_path}" : null,
+            'attachment_name' => $m->attachment_name,
+            'product' => $m->product ? [
+                'id' => $m->product->id,
+                'nom' => $m->product->nom,
+                'url' => 'http://127.0.0.1:8000/produit-' . $m->product->id,
             ] : null,
-            'created_at' => $message->created_at?->format('H:i'),
-            'read_at' => $message->read_at?->toIso8601String(),
+            'created_at' => $m->created_at?->format('H:i'),
         ];
     }
 }

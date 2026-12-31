@@ -71,7 +71,7 @@
         if ($boutiqueIds->isNotEmpty()) {
             $unreadChatCount = \App\Models\Message::whereIn('conversation_id', function ($q) use ($boutiqueIds) {
                 $q->select('id')->from('conversations')->whereIn('boutique_id', $boutiqueIds);
-            })->where('sender_id', '!=', auth()->id())->whereNull('read_at')->count();
+            })->whereNotNull('acheteur_id')->whereNull('read_at')->count();
         }
     }
 @endphp
