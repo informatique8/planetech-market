@@ -38,11 +38,13 @@ return [
     */
 
     'guards' => [
-        'web' => [
-            'driver' => 'session',
-            'provider' => 'users',
-        ],
+    'web' => [
+        'driver' => 'session',
+        'provider' => 'users',
     ],
+
+    'acheteur' => ['driver' => 'session', 'provider' => 'acheteurs'],
+],
 
     /*
     |--------------------------------------------------------------------------
@@ -67,6 +69,7 @@ return [
             'model' => env('AUTH_MODEL', User::class),
         ],
 
+        'acheteurs' => ['driver' => 'eloquent', 'model' => App\Models\Acheteur::class],
         // 'users' => [
         //     'driver' => 'database',
         //     'table' => 'users',

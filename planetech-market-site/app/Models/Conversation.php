@@ -13,6 +13,7 @@ class Conversation extends Model
         'client_id',
         'boutique_id',
         'product_id',
+        'acheteur_id',
         'last_message_at',
     ];
 

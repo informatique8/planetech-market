@@ -11,6 +11,7 @@ class Message extends Model
         'conversation_id',
         'sender_id',
         'product_id',
+        'acheteur_id',
         'body',
         'attachment_path',
         'attachment_name',

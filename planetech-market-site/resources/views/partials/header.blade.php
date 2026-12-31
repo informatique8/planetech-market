@@ -61,17 +61,19 @@
                     <span class="d-none d-sm-inline mt-1" style="font-size:.72rem;">Panier</span>
                 </a>
 
-                @auth
-                    <a href="{{ route('connexion') }}" class="hicon d-inline-flex flex-column align-items-center text-decoration-none small px-1">
-                        <i class="bi bi-person-circle fs-5 lh-1"></i>
-                        <span class="d-none d-sm-inline mt-1" style="font-size:.72rem;">Connexion</span>
-                    </a>
-                @else
-                    <a href="{{ route('connexion') }}" class="hicon d-inline-flex flex-column align-items-center text-decoration-none small px-1">
-                        <i class="bi bi-person-circle fs-5 lh-1"></i>
-                        <span class="d-none d-sm-inline mt-1" style="font-size:.72rem;">Connexion</span>
-                    </a>
-                @endauth
+                @auth('acheteur')
+    <form method="POST" action="{{ route('acheteur.deconnexion') }}" class="small text-center">
+        @csrf
+        <div class="fw-semibold">{{ auth('acheteur')->user()->prenom }}</div>
+        <button class="btn btn-link btn-sm p-0">Déconnexion</button>
+    </form>
+@else
+    @auth
+        <a href="{{ route('vendeur.dashboard') }}" class="hicon small"><i class="bi bi-speedometer2 fs-5"></i> Espace</a>
+    @else
+        <a href="#" data-connexion class="hicon small"><i class="bi bi-person-circle fs-5"></i> Connexion</a>
+    @endauth
+@endauth
 
                 <a href="{{ route('inscription') }}" class="btn btn-or btn-sm rounded-pill px-2 px-sm-3 py-2 fw-semibold text-nowrap">
                     <i class="bi bi-shop-window me-sm-1"></i>
