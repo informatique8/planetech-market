@@ -1,3 +1,26 @@
+@php
+  $commandesList = $commandes ?? collect();
+  $statutActif = request('statut', 'toutes');
+  $recherche = trim((string) request('q', ''));
+  $boutiquesMap = $boutiquesParUserId ?? collect();
+  $lignesMap = $lignesBoutiquesParCommande ?? collect();
+
+  $hasPaiementCol = \Illuminate\Support\Facades\Schema::hasTable('commandes')
+    && \Illuminate\Support\Facades\Schema::hasColumn('commandes', 'mode_paiement');
+  $hasSequestreCol = \Illuminate\Support\Facades\Schema::hasTable('commandes')
+    && \Illuminate\Support\Facades\Schema::hasColumn('commandes', 'sequestre');
+  $hasOtpCol = \Illuminate\Support\Facades\Schema::hasTable('commandes')
+    && \Illuminate\Support\Facades\Schema::hasColumn('commandes', 'otp_verifie');
+
+  $filtres = [
+    'toutes' => 'Toutes',
+    'payee' => 'Payées',
+    'en_preparation' => 'En préparation',
+    'expediee' => 'Expédiées',
+    'livree' => 'Livrées',
+    'litige' => 'En litige',
+  ];
+@endphp
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -11,25 +34,37 @@
 </head>
 <body>
 <div class="shell">
-   @include('aside')
+  @include('aside')
   <div class="main">
-   @include('entete')
+    @include('entete')
     <div class="content">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
           <h3 class="fw-bold mb-0">Commandes &amp; sous-commandes</h3>
-          <small class="text-muted">Une sous-commande par vendeur, avec son OTP</small>
+          <small class="text-muted">
+            Une sous-commande par vendeur, avec son OTP
+            ({{ method_exists($commandesList, 'total') ? $commandesList->total() : $commandesList->count() }})
+          </small>
         </div>
-        <div class="d-flex gap-2"></div>
+        <form method="GET" action="{{ route('admin.commandes') }}" class="d-flex gap-2">
+          @if ($statutActif !== 'toutes')
+            <input type="hidden" name="statut" value="{{ $statutActif }}">
+          @endif
+          <input type="search" name="q" value="{{ $recherche }}"
+                 class="form-control form-control-sm" placeholder="Référence, client, boutique…">
+          <button type="submit" class="btn btn-sm btn-g">Filtrer</button>
+        </form>
       </div>
+
       <div class="d-flex gap-2 flex-wrap mb-3">
-        <span class="btn btn-sm btn-g">Toutes</span>
-        <span class="btn btn-sm btn-o">Payées</span>
-        <span class="btn btn-sm btn-o">En préparation</span>
-        <span class="btn btn-sm btn-o">Expédiées</span>
-        <span class="btn btn-sm btn-o">Livrées</span>
-        <span class="btn btn-sm btn-o">En litige</span>
+        @foreach ($filtres as $key => $label)
+          <a href="{{ route('admin.commandes', array_filter(['statut' => $key !== 'toutes' ? $key : null, 'q' => $recherche ?: null])) }}"
+             class="btn btn-sm {{ $statutActif === $key ? 'btn-g' : 'btn-o' }}">
+            {{ $label }}
+          </a>
+        @endforeach
       </div>
+
       <div class="ca">
         <div class="table-responsive">
           <table class="tbl">
@@ -47,75 +82,69 @@
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td><b>CMD-26-1041-A</b></td>
-                <td>A. Houngbo</td>
-                <td>SolarTech Cotonou</td>
-                <td>130 000 F</td>
-                <td>Livraison locale</td>
-                <td>MTN MoMo</td>
-                <td><span class="pill p-ok">Livrée</span></td>
-                <td><span class="pill p-ok">Libéré</span></td>
-                <td>✔</td>
-              </tr>
-              <tr>
-                <td><b>CMD-26-1042-A</b></td>
-                <td>M. Dossou</td>
-                <td>Maison Calavi Électro</td>
-                <td>195 000 F</td>
-                <td>Retrait boutique</td>
-                <td>Moov Money</td>
-                <td><span class="pill p-w">En préparation</span></td>
-                <td><span class="pill p-w">Bloqué</span></td>
-                <td>⏳</td>
-              </tr>
-              <tr>
-                <td><b>CMD-26-1042-B</b></td>
-                <td>M. Dossou</td>
-                <td>Wax d'Ouidah</td>
-                <td>150 000 F</td>
-                <td>Expédition gare routière</td>
-                <td>Moov Money</td>
-                <td><span class="pill p-i">Expédiée</span></td>
-                <td><span class="pill p-w">Bloqué</span></td>
-                <td>⏳</td>
-              </tr>
-              <tr>
-                <td><b>CMD-26-1043-A</b></td>
-                <td>K. Agbo</td>
-                <td>Wax d'Ouidah</td>
-                <td>84 000 F</td>
-                <td>Livraison locale</td>
-                <td>Celtiis Cash</td>
-                <td><span class="pill p-b">Litige</span></td>
-                <td><span class="pill p-b">Gelé</span></td>
-                <td>✔</td>
-              </tr>
-              <tr>
-                <td><b>CMD-26-1044-A</b></td>
-                <td>S. Tokpa</td>
-                <td>BâtiPlus Porto-Novo</td>
-                <td>290 000 F</td>
-                <td>Expédition gare routière</td>
-                <td>Virement</td>
-                <td><span class="pill p-i">Payée</span></td>
-                <td><span class="pill p-w">Bloqué</span></td>
-                <td>⏳</td>
-              </tr>
-              <tr>
-                <td><b>CMD-26-1045-A</b></td>
-                <td>R. Akpo</td>
-                <td>Agro Zou Bohicon</td>
-                <td>125 000 F</td>
-                <td>Paiement à la livraison</td>
-                <td>Cash</td>
-                <td><span class="pill p-i">Payée</span></td>
-                <td><span class="pill p-m">—</span></td>
-                <td>⏳</td>
-              </tr>
+              @forelse ($commandesList as $cmd)
+                @php
+                  $acheteurNom = trim(($cmd->prenom ?? '') . ' ' . ($cmd->nom ?? '')) ?: ($cmd->email ?? 'Client');
+                  $vendeurNom = null;
+
+                  if (!empty($cmd->vendeur_id) && $boutiquesMap->has($cmd->vendeur_id)) {
+                    $b = $boutiquesMap->get($cmd->vendeur_id);
+                    $vendeurNom = $b->nom ?? $b->nom_boutique ?? $b->raison_sociale ?? null;
+                  }
+
+                  if (!$vendeurNom && $lignesMap->has($cmd->id)) {
+                    $vendeurNom = collect($lignesMap->get($cmd->id))->filter()->unique()->implode(', ');
+                  }
+
+                  $vendeurNom = $vendeurNom ?: 'Boutique non précisée';
+                  $totalCmd = (float) ($cmd->total_articles ?? 0) + (float) ($cmd->frais_livraison ?? 0);
+
+                  $statutRaw = strtolower((string) ($cmd->statut ?? 'nouvelle'));
+                  [$statutLabel, $statutClass] = match (true) {
+                    str_contains($statutRaw, 'livr') => ['Livrée', 'p-ok'],
+                    str_contains($statutRaw, 'prep') => ['En préparation', 'p-w'],
+                    str_contains($statutRaw, 'exped') => ['Expédiée', 'p-i'],
+                    str_contains($statutRaw, 'litige') => ['Litige', 'p-b'],
+                    str_contains($statutRaw, 'pay') => ['Payée', 'p-i'],
+                    default => [ucfirst($cmd->statut ?? 'Nouvelle'), 'p-m'],
+                  };
+
+                  $paiementLabel = $hasPaiementCol ? ($cmd->mode_paiement ?: '—') : '—';
+                  $sequestreRaw = $hasSequestreCol ? strtolower((string) ($cmd->sequestre ?? '')) : '';
+                  [$sequestreLabel, $sequestreClass] = match (true) {
+                    $sequestreRaw === 'libere' || $statutClass === 'p-ok' => ['Libéré', 'p-ok'],
+                    $sequestreRaw === 'gele' || $statutClass === 'p-b' => ['Gelé', 'p-b'],
+                    $sequestreRaw === 'bloque' || in_array($statutClass, ['p-w', 'p-i'], true) => ['Bloqué', 'p-w'],
+                    default => ['—', 'p-m'],
+                  };
+
+                  $otpOk = $hasOtpCol ? (bool) $cmd->otp_verifie : ($statutClass === 'p-ok');
+                @endphp
+                <tr>
+                  <td><b>{{ $cmd->reference ?: ('#' . $cmd->id) }}</b></td>
+                  <td>{{ $acheteurNom }}</td>
+                  <td>{{ $vendeurNom }}</td>
+                  <td>{{ number_format($totalCmd, 0, ',', ' ') }} F</td>
+                  <td>{{ $cmd->mode_livraison ?: ($cmd->zone ?: '—') }}</td>
+                  <td>{{ $paiementLabel }}</td>
+                  <td><span class="pill {{ $statutClass }}">{{ $statutLabel }}</span></td>
+                  <td><span class="pill {{ $sequestreClass }}">{{ $sequestreLabel }}</span></td>
+                  <td>{{ $otpOk ? '✔' : '⏳' }}</td>
+                </tr>
+              @empty
+                <tr>
+                  <td colspan="9" class="text-center text-muted py-4">Aucune commande trouvée.</td>
+                </tr>
+              @endforelse
             </tbody>
           </table>
         </div>
+
+        @if (method_exists($commandesList, 'hasPages') && $commandesList->hasPages())
+          <div class="mt-3">
+            {{ $commandesList->links() }}
+          </div>
+        @endif
       </div>
     </div>
   </div>
