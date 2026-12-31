@@ -10,6 +10,7 @@ use App\Http\Controllers\CatalogueAttributeController;
 
 // ---------- Pages simples ----------
 Route::view('/', 'index')->name('accueil');
+
 Route::get('/boutiques', function () {
     $boutiques = \App\Models\Boutique::with(['user', 'produits'])
         ->where('statut', 'actif')->latest()->paginate(12);
@@ -23,7 +24,7 @@ Route::get('/boutique/{boutique}', function (\App\Models\Boutique $boutique) {
     return view('boutique', ['boutique' => $boutique->load(['user', 'produits'])]);
 })->name('boutique');
 
-// ---------- Authentification ----------
+// ---------- Authentification vendeur ----------
 Route::view('/connexion', 'connexion')->name('connexion');
 Route::view('/inscription', 'inscription')->name('inscription');
 Route::post('/connexion', [LoginController::class, 'login'])->name('connexion.login');
@@ -48,12 +49,13 @@ Route::middleware('auth')->group(function () {
     Route::view('/vendeur-dashboard-actif', 'vendeur-dashboard-actif')->name('vendeur.dashboard.actif');
 });
 
-// ---------- Boutiques & Chat ----------
+// ---------- Boutiques statiques ----------
 Route::get('/boutique-v{n}', function ($n) {
     return view("boutique-v$n");
 })->where('n', '[1-6]');
 
-Route::middleware('auth')->group(function () {
+// ---------- Chat (acheteurs) ----------
+Route::middleware('auth:acheteur')->group(function () {
     Route::get('/chat', [ChatController::class, 'index'])->name('chat');
     Route::get('/chat/{conversation}/messages', [ChatController::class, 'messages'])->name('chat.messages');
     Route::post('/chat/messages', [ChatController::class, 'store'])->name('chat.messages.store');
@@ -88,6 +90,7 @@ Route::get('/produit-{id}', function ($id) {
         ->cookie('historique', $historique, 60 * 24 * 30);
 })->where('id', '[0-9]+');
 
+// ---------- Avis ----------
 Route::post('/boutique/{boutique}/avis', [\App\Http\Controllers\AvisController::class, 'store'])
     ->middleware('throttle:5,1')->name('boutique.avis');
 
@@ -99,3 +102,12 @@ Route::controller(\App\Http\Controllers\PanierController::class)->group(function
     Route::post('/panier/commander', 'commander')->middleware('throttle:5,1')->name('panier.commander');
     Route::post('/panier/{cle}', 'modifier')->name('panier.modifier');
 });
+
+// ---------- Comptes acheteurs ----------
+Route::controller(\App\Http\Controllers\AcheteurController::class)
+    ->prefix('acheteur')->name('acheteur.')->middleware('throttle:10,1')->group(function () {
+        Route::post('/verifier', 'verifier')->name('verifier');
+        Route::post('/connexion', 'connexion')->name('connexion');
+        Route::post('/inscription', 'inscription')->name('inscription');
+        Route::post('/deconnexion', 'deconnexion')->name('deconnexion');
+    });

@@ -116,7 +116,7 @@
                                 <a class="btn btn-out-or btn-sm" href="{{ route('panier') }}">
                                     <i class="bi bi-cart-plus"></i> Ajouter au panier
                                 </a>
-                                <a class="btn btn-mint btn-sm" href="{{ url('/chat-v1') }}">
+                                <a class="btn btn-mint btn-sm" href="{{ route('chat', ['produit' => $produit->id]) }}">
                                     <i class="bi bi-chat-dots"></i> Discuter avec le vendeur
                                 </a>
                             </div>

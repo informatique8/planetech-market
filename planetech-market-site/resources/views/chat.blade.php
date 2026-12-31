@@ -129,9 +129,7 @@
                     <select id="mobileConvSelect" class="form-select form-select-sm" aria-label="Choisir une conversation">
                         @foreach($conversations as $conv)
                             @php
-                                $label = auth()->id() === $conv->client_id
-                                    ? ($conv->boutique?->nom ?? 'Boutique')
-                                    : ($conv->client?->name ?? 'Client');
+                                $label = $conv->boutique?->nom ?? 'Boutique';
                             @endphp
                             <option value="{{ route('chat', ['conversation' => $conv->id]) }}"
                                     @selected($activeConversation && $activeConversation->id === $conv->id)>
@@ -148,7 +146,7 @@
             <aside class="box d-none d-md-flex" id="convList">
                 @forelse($conversations as $conv)
                     @php
-                        $isClient = auth()->id() === $conv->client_id;
+                        $isClient = true;
                         $title = $isClient ? ($conv->boutique?->nom ?? 'Boutique') : ($conv->client?->name ?? 'Client');
                         $subtitle = $isClient
                             ? ($conv->boutique?->commune ?? 'Boutique vérifiée')
@@ -218,9 +216,7 @@
 
                         <div class="flex-grow-1 min-w-0">
                             <b id="chatShopName">
-                                {{ auth()->id() === ($activeConversation?->client_id ?? auth()->id())
-                                    ? ($activeBoutique?->nom ?? 'Boutique')
-                                    : ($activeConversation?->client?->name ?? 'Client') }}
+                                {{ $activeBoutique?->nom ?? 'Boutique' }}
                             </b>
                             <span class="vb vb-or">Confiance</span><br>
                             <small class="text-success" id="chatShopStatus">
@@ -238,7 +234,7 @@
                     @if($messages->isNotEmpty())
                         <div class="msgs mt-3" id="chatMessages">
                             @foreach($messages as $msg)
-                                @php $dir = (int) $msg->sender_id === auth()->id() ? 'out' : 'in'; @endphp
+                                @php $dir = $msg->acheteur_id ? 'out' : 'in'; @endphp
                                 <div class="bb {{ $dir }}" data-message-id="{{ $msg->id }}">
                                     @if($msg->product)
                                         <div class="small fw-semibold mb-1">
